@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Borne PC sur mesure — Fnac Jeanne d'Arc, Toulouse.
+     © 2026 Fnac. Tous droits réservés. Auteur : Guillaume Branger.
+     Même esprit que la borne d'accueil « Jeanne » et la borne Darty/Fnac Vie :
+     écran de veille, grosses touches tactiles, jaune/noir Fnac, une question
+     par écran, retour accueil après inactivité.
+     Ébauche v1 : configurations et prix indicatifs, à valider en magasin
+     selon les composants en stock. -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Créez votre PC de rêve — Borne Fnac Jeanne d'Arc</title>
+<meta name="description" content="Répondez à quelques questions : usage, budget, jeux, écran et accessoires. À la fin, découvrez la tour PC sur mesure faite pour vous, que nous pouvons fabriquer en magasin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="css/kiosk.css?v=1">
+<script type="module" src="js/app.js?v=1"></script>
+</head>
+<body class="is-idle">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M12 6h.01M9 18.5h6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5 4.5 12 11 18.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 13h10v8H7z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+</svg>
+
+<!-- ============ ÉCRAN DE VEILLE / ACCUEIL ============ -->
+<section class="idle" id="idleScreen" aria-label="Accueil — touchez l'écran pour commencer">
+  <header class="idle-top">
+    <span class="logo-text" aria-label="Fnac">fnac</span>
+    <span class="store">Jeanne d'Arc · Toulouse</span>
+  </header>
+
+  <div class="idle-copy">
+    <p class="idle-hello">Bonjour&nbsp;!</p>
+    <h1 class="idle-title">Créez votre PC de rêve, on le fabrique pour vous.</h1>
+    <p class="idle-sub">Tour sur mesure uniquement — pas de portable. Dites-nous votre usage, votre budget et vos jeux&nbsp;: on vous propose la configuration optimale, puis l'écran et les accessoires qui vont avec.</p>
+  </div>
+
+  <div class="idle-cta-wrap">
+    <button type="button" class="btn btn-big btn-dark" id="startQuizBtn">
+      <svg aria-hidden="true"><use href="#i-pc"/></svg>
+      Composer mon PC
+    </button>
+    <p class="idle-hint">Quelques minutes, sans inscription, sans engagement.</p>
+  </div>
+
+  <div class="idle-cta" aria-hidden="true"><span class="idle-cta-dot"></span>Touchez l'écran pour commencer</div>
+</section>
+
+<!-- ============ APPLICATION ============ -->
+<main class="app" id="appScreen" inert>
+  <header class="app-header">
+    <button type="button" class="logo-button" id="homeBtn" aria-label="Retour à l'accueil">
+      <span class="logo-text">fnac</span>
+    </button>
+    <p class="app-title">Votre PC sur mesure</p>
+  </header>
+
+  <section class="screen" id="screen-quiz" hidden aria-label="Questionnaire">
+    <div class="quiz-top">
+      <button type="button" class="btn btn-ghost" id="quizBackBtn">
+        <svg aria-hidden="true"><use href="#i-back"/></svg>
+        Retour
+      </button>
+      <p class="quiz-phase" id="quizPhase"></p>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression du questionnaire" id="quizProgress">
+      <div class="progress-fill" id="quizProgressFill"></div>
+    </div>
+    <h1 class="screen-title" id="quizQuestion"></h1>
+    <p class="screen-sub" id="quizHint"></p>
+    <div class="answers" id="quizAnswers"></div>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn-dark btn-big" id="quizNextBtn" hidden>Continuer</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-result" hidden aria-label="Votre configuration" aria-live="polite">
+    <p class="result-kicker">Votre PC de rêve</p>
+    <h1 class="screen-title" id="resultTitle"></h1>
+    <p class="screen-sub" id="resultIntro"></p>
+
+    <article class="reco-card">
+      <div class="reco-head">
+        <span class="reco-badge" id="recoBadge"></span>
+        <h2 id="recoName"></h2>
+        <p class="reco-price"><strong id="recoPrice"></strong> <span id="recoPriceNote"></span></p>
+      </div>
+
+      <h3>Pourquoi cette configuration pour vous</h3>
+      <ul class="reco-why" id="recoWhy"></ul>
+
+      <h3>Les composants de votre tour</h3>
+      <div class="parts" id="recoParts"></div>
+
+      <div id="accessoriesBlock">
+        <h3>Vos accessoires</h3>
+        <div class="parts" id="recoAccessories"></div>
+      </div>
+
+      <p class="reco-total" id="recoTotal"></p>
+      <p class="reco-notice" id="recoNotice"></p>
+    </article>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-dark btn-big" id="printBtn">
+        <svg aria-hidden="true"><use href="#i-print"/></svg>
+        Imprimer / montrer à un vendeur
+      </button>
+      <button type="button" class="btn btn-big" id="restartBtn">Refaire le questionnaire</button>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Ébauche — configurations et prix indicatifs, à valider en magasin selon les composants en stock.
+    Retour automatique à l'accueil après inactivité.
+  </footer>
+</main>
+
+</body>
+</html>

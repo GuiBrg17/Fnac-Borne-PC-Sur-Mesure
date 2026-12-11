@@ -1,0 +1,390 @@
+/* =====================================================================
+   Borne PC sur mesure — Fnac Jeanne d'Arc, Toulouse.
+   Dans l'esprit de la borne Jeanne : jaune/noir Fnac, police Archivo,
+   grosses touches tactiles, écran de veille. Tailles en rem : la base
+   suit la taille de l'écran (tablette / borne paysage ou portrait).
+   ===================================================================== */
+
+:root {
+  --yellow: #EBB300;
+  --yellow-light: #F7DC80;
+  --ink: #121212;
+  --ink-2: #242424;
+  --ink-3: #3a3a3a;
+  --paper: #FFFFFF;
+  --mist: #F2F1EC;
+  --line: #DAD8CF;
+  --text-muted: #56544D;
+  --radius-xl: 1.6rem;
+  --radius-l: 1.1rem;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  font-size: clamp(14px, 0.9vw + 0.4vh, 22px);
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 0.22rem solid var(--ink); outline-offset: 0.2rem; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg { width: 1.4rem; height: 1.4rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.logo-text {
+  display: inline-block;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.35rem 0.7rem 0.45rem;
+  border-radius: 0.5rem;
+  text-transform: lowercase;
+}
+
+/* ================= Boutons ================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 4rem;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  border: 0.15rem solid var(--ink);
+  background: var(--paper);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+}
+.btn svg { width: 1.6rem; height: 1.6rem; }
+.btn:active { transform: scale(0.98); }
+.btn-dark { background: var(--ink); color: var(--yellow); }
+.btn-big { min-height: 4.8rem; padding: 1.1rem 2rem; font-size: 1.45rem; }
+.btn-ghost { background: transparent; }
+.btn-vendor {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  min-height: 4rem;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+.btn-vendor svg { color: var(--yellow); }
+
+/* ================= Écran de veille ================= */
+.idle {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 3.5vh 4vw;
+  cursor: pointer;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.is-app .idle { opacity: 0; visibility: hidden; }
+.idle-top { display: flex; align-items: center; gap: 1rem; }
+.store { font-size: 1.15rem; font-weight: 700; }
+.idle-copy { max-width: 62rem; }
+.idle-hello { margin: 0; font-size: 2.4rem; font-weight: 800; }
+.idle-title {
+  margin: 0.4rem 0 0;
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.idle-sub { margin: 0.9rem 0 0; font-size: 1.45rem; color: var(--ink-2); max-width: 46rem; }
+.idle-cta-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+.idle-hint { margin: 0; font-size: 1.1rem; color: var(--ink-3); }
+.idle-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: auto;
+}
+.idle-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  text-align: left;
+  padding: 1.3rem 1.4rem;
+  border-radius: var(--radius-xl);
+  border: 0.15rem solid var(--ink);
+  background: var(--paper);
+  min-height: 8.5rem;
+}
+.idle-card svg { width: 2rem; height: 2rem; }
+.idle-card strong { font-size: 1.3rem; line-height: 1.2; }
+.idle-card span { font-size: 1.05rem; color: var(--text-muted); }
+.idle-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.idle-cta-dot {
+  width: 0.9rem; height: 0.9rem; border-radius: 50%;
+  background: var(--yellow);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.6; } }
+
+/* ================= Application ================= */
+.app {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.is-app .app { opacity: 1; visibility: visible; }
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.6rem;
+  background: var(--yellow);
+  border-bottom: 0.15rem solid var(--ink);
+}
+.logo-button { background: none; border: 0; padding: 0; }
+.logo-button .logo-text { font-size: 1.7rem; }
+.app-title { flex: 1; margin: 0; font-size: 1.35rem; font-weight: 800; text-align: center; }
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem clamp(1.2rem, 4vw, 4rem);
+  max-width: 72rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.screen-title {
+  margin: 0.6rem 0 0;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.screen-sub { margin: 0.8rem 0 0; font-size: 1.35rem; color: var(--text-muted); max-width: 52rem; }
+.app-footer {
+  padding: 0.9rem 1.6rem;
+  background: var(--mist);
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Accueil de l'application */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-align: left;
+  padding: 1.6rem;
+  min-height: 9rem;
+  border-radius: var(--radius-xl);
+  border: 0.15rem solid var(--ink);
+  background: var(--mist);
+}
+.home-card svg { width: 2.2rem; height: 2.2rem; }
+.home-card strong { font-size: 1.5rem; line-height: 1.2; }
+.home-card span { font-size: 1.15rem; color: var(--text-muted); }
+.home-card-primary { grid-column: 1 / -1; background: var(--ink); color: var(--paper); }
+.home-card-primary span { color: var(--yellow-light); }
+.home-card-primary svg { color: var(--yellow); }
+
+/* Questionnaire */
+.quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.quiz-step { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text-muted); }
+.progress {
+  height: 0.9rem;
+  margin-top: 1.2rem;
+  border-radius: 999px;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.progress-fill { height: 100%; width: 20%; background: var(--yellow); transition: width 0.4s ease; }
+.answers { display: grid; gap: 1rem; margin-top: 2rem; }
+.answer-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 5.2rem;
+  padding: 1.1rem 1.5rem;
+  text-align: left;
+  border-radius: var(--radius-l);
+  border: 0.18rem solid var(--ink);
+  background: var(--paper);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.answer-btn svg { width: 2rem; height: 2rem; }
+.answer-btn small { display: block; font-size: 1.05rem; font-weight: 500; color: var(--text-muted); }
+.answer-btn.is-selected { background: var(--yellow-light); box-shadow: inset 0 0 0 0.15rem var(--ink); }
+.answer-btn.is-selected .answer-check { background: var(--ink); color: var(--yellow); }
+.answer-check {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  border: 0.18rem solid var(--ink);
+  flex: none;
+}
+.answer-check svg { width: 1.3rem; height: 1.3rem; visibility: hidden; }
+.answer-btn.is-selected .answer-check svg { visibility: visible; }
+.quiz-actions { display: flex; justify-content: flex-end; margin-top: 1.8rem; }
+
+/* Recommandation */
+.result-kicker { margin: 0; font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.reco-card {
+  margin-top: 1.6rem;
+  border: 0.2rem solid var(--ink);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.reco-head { padding: 1.6rem; background: var(--yellow); }
+.reco-head h2 { margin: 0.5rem 0 0; font-size: 2rem; font-weight: 900; line-height: 1.1; }
+.reco-badge {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.reco-price { margin: 0.7rem 0 0; font-size: 1.3rem; }
+.reco-price strong { font-size: 1.9rem; font-weight: 900; }
+.reco-card h3 { margin: 0; padding: 1.3rem 1.6rem 0; font-size: 1.35rem; font-weight: 800; }
+.reco-why, .reco-included { margin: 0.6rem 0 0; padding: 0 1.6rem 0.4rem 3rem; font-size: 1.25rem; }
+.reco-why li, .reco-included li { margin-bottom: 0.55rem; }
+.reco-notice { margin: 0.6rem 1.6rem 1.4rem; padding: 1rem 1.2rem; border-radius: var(--radius-l); background: var(--mist); font-size: 1.1rem; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.8rem; }
+
+/* Fiches */
+.fiche h1 { margin: 0.6rem 0 0; font-size: clamp(2rem, 3.4vw, 2.9rem); font-weight: 900; line-height: 1.1; }
+.fiche .fiche-price {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.8rem 1.3rem;
+  border-radius: var(--radius-l);
+  background: var(--yellow);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.fiche h2 { margin: 2rem 0 0.5rem; font-size: 1.5rem; font-weight: 800; }
+.fiche p, .fiche li { font-size: 1.25rem; line-height: 1.45; }
+.fiche ul { padding-left: 1.6rem; }
+.fiche li { margin-bottom: 0.5rem; }
+.fiche table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 1.15rem; }
+.fiche th, .fiche td { padding: 0.8rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.fiche th { background: var(--ink); color: var(--paper); }
+.fiche .fiche-note { margin-top: 1.6rem; padding: 1rem 1.2rem; border-radius: var(--radius-l); background: var(--mist); font-size: 1.1rem; }
+.fiche .fiche-cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+/* Modale vendeur */
+.modal[hidden] { display: none; }
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(18, 18, 18, 0.65);
+}
+.modal-card {
+  max-width: 34rem;
+  width: 100%;
+  padding: 2.2rem;
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  text-align: center;
+  border: 0.2rem solid var(--ink);
+}
+.modal-icon { width: 3.4rem; height: 3.4rem; color: var(--ink); }
+.modal-card h2 { margin: 0.8rem 0 0; font-size: 2rem; font-weight: 900; }
+.modal-card p { font-size: 1.3rem; color: var(--text-muted); }
+.modal-card .btn { margin-top: 0.8rem; width: 100%; }
+
+/* ================= Responsive : tablette portrait / petit écran ================= */
+@media (max-width: 900px) {
+  .idle-cards { grid-template-columns: 1fr; }
+  .idle-card { min-height: 0; }
+  .home-grid { grid-template-columns: 1fr; }
+  .app-title { display: none; }
+  .btn-vendor { font-size: 1.1rem; padding: 0.8rem 1.1rem; }
+  .answer-btn { font-size: 1.3rem; min-height: 4.6rem; }
+  .result-actions .btn, .fiche .fiche-cta .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ================= Borne PC sur mesure : ajouts v1 ================= */
+.quiz-phase { margin: 0; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.answers-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .answers-2col { grid-template-columns: 1fr; } }
+.parts { padding: .4rem 1.6rem .6rem; display: grid; gap: .55rem; }
+.part { display: flex; align-items: baseline; gap: 1rem; padding: .85rem 1.1rem; border-radius: var(--radius-l); background: var(--mist); }
+.part-role { flex: 0 0 9.5rem; font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.part-name { flex: 1; font-size: 1.2rem; font-weight: 700; }
+.part-name small { display: block; font-size: 1.02rem; font-weight: 500; color: var(--text-muted); }
+.part-price { font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
+.reco-total { margin: 1rem 1.6rem 0; padding: 1.1rem 1.3rem; border-radius: var(--radius-l); background: var(--ink); color: var(--paper); font-size: 1.3rem; font-weight: 800; }
+.reco-total strong { color: var(--yellow); }
+@media (max-width: 700px) { .part { flex-wrap: wrap; } .part-role { flex-basis: 100%; } }
+@media print {
+  .idle, .app-header, .app-footer, .result-actions { display: none !important; }
+  body { overflow: visible; background: #fff; }
+  .app { position: static; opacity: 1; visibility: visible; }
+  .screen { overflow: visible; }
+}
