@@ -4,8 +4,8 @@
      Même esprit que la borne d'accueil « Jeanne » et la borne Darty/Fnac Vie :
      écran de veille, grosses touches tactiles, jaune/noir Fnac, une question
      par écran, retour accueil après inactivité.
-     Ébauche v1 : configurations et prix indicatifs, à valider en magasin
-     selon les composants en stock. -->
+     v2 : composants vendus par la Fnac, compatibles entre eux ;
+     envoi de la configuration par mail en fin de parcours. -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
-<link rel="stylesheet" href="css/kiosk.css?v=1">
-<script type="module" src="js/app.js?v=1"></script>
+<link rel="stylesheet" href="css/kiosk.css?v=3">
+<script type="module" src="js/app.js?v=3"></script>
 </head>
 <body class="is-idle">
 
@@ -24,6 +24,7 @@
   <symbol id="i-pc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M12 6h.01M9 18.5h6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5 4.5 12 11 18.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M7 13h10v8H7z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
 </svg>
@@ -38,17 +39,22 @@
   <div class="idle-copy">
     <p class="idle-hello">Bonjour&nbsp;!</p>
     <h1 class="idle-title">Créez votre PC de rêve, on le fabrique pour vous.</h1>
-    <p class="idle-sub">Tour sur mesure uniquement — pas de portable. Dites-nous votre usage, votre budget et vos jeux&nbsp;: on vous propose la configuration optimale, puis l'écran et les accessoires qui vont avec.</p>
+    <p class="idle-sub">Tour sur mesure uniquement — pas de portable. Deux possibilités&nbsp;: on crée votre PC de rêve ensemble, ou on optimise le setup que vous avez déjà.</p>
   </div>
 
   <div class="idle-cta-wrap">
     <button type="button" class="btn btn-big btn-dark" id="startQuizBtn">
       <svg aria-hidden="true"><use href="#i-pc"/></svg>
-      Composer mon PC
+      Créer mon PC de rêve
     </button>
-    <p class="idle-hint">Quelques minutes, sans inscription, sans engagement.</p>
+    <button type="button" class="btn btn-big" id="startOptimizeBtn">
+      <svg aria-hidden="true"><use href="#i-spark"/></svg>
+      Optimiser mon setup
+    </button>
+    <p class="idle-hint">« Créer » : quelques questions, on compose votre tour. « Optimiser » : dites-nous ce que vous avez déjà, on vous propose mieux. Sans inscription, sans engagement.</p>
   </div>
 
+  <p class="mail-sent-banner" id="mailSentBanner" hidden>✓ Configuration envoyée ! Vérifiez votre boîte mail (et vos spams).</p>
   <div class="idle-cta" aria-hidden="true"><span class="idle-cta-dot"></span>Touchez l'écran pour commencer</div>
 </section>
 
@@ -80,8 +86,39 @@
     </div>
   </section>
 
+
+  <section class="screen" id="screen-optimize" hidden aria-label="Optimiser mon setup">
+    <div class="quiz-top">
+      <button type="button" class="btn btn-ghost" id="optBackBtn">
+        <svg aria-hidden="true"><use href="#i-back"/></svg>
+        Retour
+      </button>
+      <p class="quiz-phase">Optimiser mon setup</p>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression" id="optProgress">
+      <div class="progress-fill" id="optProgressFill"></div>
+    </div>
+    <h1 class="screen-title" id="optQuestion"></h1>
+    <p class="screen-sub" id="optHint"></p>
+    <label class="mail-label" for="optInput" id="optInputLabel">Tapez les premières lettres…</label>
+    <input class="mail-input opt-input" id="optInput" type="text" autocomplete="off"
+           autocapitalize="off" spellcheck="false" placeholder="Ex. : RTX 3060, Ryzen 5, 16 Go…">
+    <div class="opt-suggestions" id="optSuggestions"></div>
+    <div class="opt-confirm" id="optConfirm" hidden>
+      <p class="opt-confirm-text" id="optConfirmText"></p>
+      <div class="opt-confirm-actions">
+        <button type="button" class="btn btn-dark btn-big" id="optConfirmYes">Oui, c'est ça</button>
+        <button type="button" class="btn btn-big" id="optConfirmNo">Non, je corrige</button>
+      </div>
+    </div>
+    <div class="quiz-actions opt-actions">
+      <button type="button" class="btn" id="optUnknownBtn">Je ne sais pas</button>
+      <button type="button" class="btn" id="optNoneBtn">Je n'en ai pas</button>
+    </div>
+  </section>
+
   <section class="screen" id="screen-result" hidden aria-label="Votre configuration" aria-live="polite">
-    <p class="result-kicker">Votre PC de rêve</p>
+    <p class="result-kicker" id="resultKicker">Votre PC de rêve</p>
     <h1 class="screen-title" id="resultTitle"></h1>
     <p class="screen-sub" id="resultIntro"></p>
 
@@ -92,14 +129,14 @@
         <p class="reco-price"><strong id="recoPrice"></strong> <span id="recoPriceNote"></span></p>
       </div>
 
-      <h3>Pourquoi cette configuration pour vous</h3>
+      <h3 id="whyTitle">Pourquoi cette configuration pour vous</h3>
       <ul class="reco-why" id="recoWhy"></ul>
 
-      <h3>Les composants de votre tour</h3>
+      <h3 id="partsTitle">Les composants de votre tour</h3>
       <div class="parts" id="recoParts"></div>
 
       <div id="accessoriesBlock">
-        <h3>Vos accessoires</h3>
+        <h3 id="accTitle">Vos accessoires</h3>
         <div class="parts" id="recoAccessories"></div>
       </div>
 
@@ -108,16 +145,40 @@
     </article>
 
     <div class="result-actions">
-      <button type="button" class="btn btn-dark btn-big" id="printBtn">
-        <svg aria-hidden="true"><use href="#i-print"/></svg>
-        Imprimer / montrer à un vendeur
+      <button type="button" class="btn btn-dark btn-big" id="mailBtn">
+        <svg aria-hidden="true"><use href="#i-mail"/></svg>
+        Recevoir la configuration par mail
       </button>
-      <button type="button" class="btn btn-big" id="restartBtn">Refaire le questionnaire</button>
+      <button type="button" class="btn btn-big" id="restartBtn">Retour à l'accueil</button>
     </div>
   </section>
 
+  <!-- Envoi de la configuration par mail -->
+  <div class="modal" id="mailModal" hidden role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+    <div class="modal-card">
+      <svg class="modal-icon" aria-hidden="true"><use href="#i-mail"/></svg>
+      <h2 id="mailTitle">Recevez votre configuration</h2>
+      <p>Entrez votre adresse mail : nous vous envoyons toute votre configuration, composants et prix estimés, pour la garder et la montrer en magasin.</p>
+      <form id="mailForm" method="POST" action="https://formsubmit.co/REMPLACER-PAR-EMAIL" novalidate>
+        <input type="hidden" name="_subject" value="Votre PC sur mesure — Fnac Jeanne d'Arc">
+        <input type="hidden" name="_autoresponse" value="Bonjour, voici votre configuration PC sur mesure créée à la Fnac Jeanne d'Arc (Toulouse). Montrez ce mail à un vendeur du magasin pour valider les stocks, le devis final et fabriquer votre PC. À très vite en magasin !">
+        <input type="hidden" name="_template" value="box">
+        <input type="hidden" name="_next" value="https://guibrg17.github.io/Fnac-Borne-PC-Sur-Mesure/?mail=envoye">
+        <input type="hidden" name="Configuration" id="mailConfigField" value="">
+        <label class="mail-label" for="mailInput">Votre adresse mail</label>
+        <input class="mail-input" id="mailInput" name="email" type="email" inputmode="email"
+               autocomplete="email" placeholder="prenom.nom@exemple.fr" required>
+        <p class="mail-error" id="mailError" hidden>Cette adresse mail ne semble pas valide, vérifiez-la et réessayez.</p>
+        <p class="mail-status" id="mailStatus" hidden></p>
+        <button type="submit" class="btn btn-dark btn-big" id="mailSubmitBtn">Envoyer ma configuration</button>
+        <button type="button" class="btn" id="mailCancelBtn">Annuler</button>
+      </form>
+      <p class="mail-privacy">Votre adresse ne sert qu'à vous envoyer cette configuration. Une courte vérification anti-robot vous sera demandée juste après.</p>
+    </div>
+  </div>
+
   <footer class="app-footer">
-    Ébauche — configurations et prix indicatifs, à valider en magasin selon les composants en stock.
+    Composants vendus par la Fnac, prix fnac.com du 11 décembre 2026 — devis final en magasin selon les stocks.
     Retour automatique à l'accueil après inactivité.
   </footer>
 </main>

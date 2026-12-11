@@ -4,10 +4,11 @@
 // (questions conditionnelles : on ne demande la qualité et le budget que si
 // le client a besoin de l'accessoire). À la fin : une configuration complète,
 // argumentée selon les réponses, que le magasin peut fabriquer.
-// Ébauche v1 : composants donnés en exemples de gammes, prix indicatifs.
+// v2 : produits vendus par la Fnac, compatibles, prix fnac.com du 11/12/2026 ;
+// envoi de la configuration par mail via FormSubmit.
 
 const $ = (id) => document.getElementById(id);
-const eur = (n) => n.toLocaleString("fr-FR") + " €";
+const eur = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + " €";
 
 /* ================= Questions =================
    phase : "tour" puis "accessoires" (affichée en haut, sans compteur).
@@ -31,13 +32,14 @@ const QUESTIONS = [
   {
     id: "budget", phase: "Votre tour",
     q: "Quel budget pour la tour seule ?",
-    hint: "Sans l'écran ni les accessoires : on s'en occupe juste après. On optimise chaque euro dans votre enveloppe.",
+    hint: "Sans l'écran ni les accessoires : on s'en occupe juste après. Prix réels des composants vendus par la Fnac.",
     options: [
-      { value: "b800", label: "Moins de 800 €", sub: "L'essentiel, bien équilibré" },
-      { value: "b1200", label: "800 à 1 200 €", sub: "Le meilleur rapport performance / prix" },
-      { value: "b1800", label: "1 200 à 1 800 €", sub: "Confortable, durable, sans compromis majeur" },
-      { value: "b2500", label: "1 800 à 2 500 €", sub: "Haut de gamme" },
-      { value: "bplus", label: "Plus de 2 500 €", sub: "Le PC de rêve, sans limite raisonnable" },
+      { value: "b950", label: "Autour de 950 €", sub: "Bureautique et familial, sans jeu" },
+      { value: "b1500", label: "Autour de 1 500 €", sub: "L'entrée gaming, Full HD fluide" },
+      { value: "b1900", label: "Autour de 1 900 €", sub: "Gaming très fluide, processeur X3D" },
+      { value: "b2500", label: "Autour de 2 500 €", sub: "QHD confortable, durable" },
+      { value: "b4000", label: "Autour de 4 000 €", sub: "Haut de gamme, 4K envisageable" },
+      { value: "b5000", label: "5 000 € et plus", sub: "Le PC de rêve, sans compromis" },
       { value: "bunknown", label: "Je ne sais pas, conseillez-moi", sub: "On vise l'équilibre selon vos réponses" },
     ],
   },
@@ -97,7 +99,7 @@ const QUESTIONS = [
       { value: "500", label: "500 Go", sub: "Quelques jeux, le reste dans le cloud" },
       { value: "1000", label: "1 To", sub: "Confortable pour la plupart des usages" },
       { value: "2000", label: "2 To", sub: "Grosse bibliothèque de jeux ou de vidéos" },
-      { value: "4000", label: "4 To et plus", sub: "Archives, rushes vidéo, tout garder en local" },
+      { value: "4000", label: "Plus de 2 To", sub: "On part sur 2 To et on voit le complément en magasin" },
     ],
   },
   {
@@ -174,10 +176,10 @@ const QUESTIONS = [
     hint: "",
     showIf: (a) => a["screen-need"] === "need",
     options: [
-      { value: "s200", label: "Moins de 200 €", sub: "L'essentiel, bien choisi" },
-      { value: "s350", label: "200 à 350 €", sub: "Le cœur de gamme, très bon en QHD" },
-      { value: "s600", label: "350 à 600 €", sub: "Haut de gamme, dalles rapides et fidèles" },
-      { value: "splus", label: "Plus de 600 €", sub: "OLED, ultra-large ou 4K premium" },
+      { value: "s150", label: "Moins de 150 €", sub: "Full HD très fluide, l'essentiel bien choisi" },
+      { value: "s250", label: "150 à 250 €", sub: "QHD ou ultra-large, le cœur de gamme" },
+      { value: "s450", label: "250 à 450 €", sub: "4K ou grand format" },
+      { value: "splus", label: "Plus de 450 €", sub: "Le meilleur de ce que la Fnac propose" },
     ],
   },
   {
@@ -198,9 +200,9 @@ const QUESTIONS = [
     hint: "",
     showIf: (a) => a.keyboard && a.keyboard !== "have",
     options: [
-      { value: "k50", label: "Moins de 50 €", sub: "" },
-      { value: "k100", label: "50 à 100 €", sub: "" },
-      { value: "kplus", label: "Plus de 100 €", sub: "Le haut de gamme mécanique" },
+      { value: "k25", label: "Moins de 25 €", sub: "" },
+      { value: "k60", label: "25 à 60 €", sub: "" },
+      { value: "kplus", label: "Plus de 60 €", sub: "Sans fil et finitions premium" },
     ],
   },
   {
@@ -211,7 +213,7 @@ const QUESTIONS = [
       { value: "have", label: "J'en ai déjà une", sub: "Je garde la mienne" },
       { value: "bureau", label: "Confort bureautique", sub: "Ergonomique, sans fil, pour la journée" },
       { value: "gaming", label: "Gaming précise et légère", sub: "Capteur haut de gamme, pour viser juste" },
-      { value: "mmo", label: "Plein de boutons", sub: "MMO, macros, raccourcis au pouce" },
+      { value: "gaming-sansfil", label: "Gaming sans fil", sub: "Liberté totale, capteur de précision" },
       { value: "verticale", label: "Verticale, pour le poignet", sub: "Position naturelle, moins de fatigue" },
     ],
   },
@@ -221,9 +223,9 @@ const QUESTIONS = [
     hint: "",
     showIf: (a) => a.mouse && a.mouse !== "have",
     options: [
-      { value: "m40", label: "Moins de 40 €", sub: "" },
-      { value: "m80", label: "40 à 80 €", sub: "" },
-      { value: "mplus", label: "Plus de 80 €", sub: "Sans fil gaming haut de gamme" },
+      { value: "m25", label: "Moins de 25 €", sub: "" },
+      { value: "m60", label: "25 à 60 €", sub: "" },
+      { value: "mplus", label: "Plus de 60 €", sub: "Sans fil gaming haut de gamme" },
     ],
   },
   {
@@ -262,64 +264,72 @@ const QUESTIONS = [
     ],
   },
 ];
+/* ================= Configurations réelles Fnac =================
+   Produits vendus par la Fnac elle-même sur fnac.com (pas de marketplace),
+   vérifiés fiche par fiche le 11 décembre 2026 : « en stock en ligne »,
+   « livré par fnac ». Prix = prix affiché sur la fiche ce jour-là.
+   Plateforme unique AMD AM5 + DDR5 : toutes les pièces sont compatibles
+   (socket, format ATX, longueur carte graphique vs boîtier, alimentation
+   ATX 3.1 avec connecteur 12V-2x6 dimensionnée pour la carte graphique).
+   Détail de la recherche : hidden_files/catalogue-fnac-direct-2026-12-11.md */
 
-/* ================= Gammes de configurations =================
-   Exemples de composants par palier de budget (à ajuster selon le stock
-   du magasin). Prix = estimation indicative du palier, hors accessoires. */
+const F = (slug) => "https://www.fnac.com/" + slug + "/w-4";
+
+const PARTS = {
+  cpu9600x:  { role: "Processeur", name: "AMD Ryzen 5 9600X (6 cœurs, AM5)", price: 179.99, url: F("Processeur-Amd-Ryzen-5-9600X-5-40Ghz-6-Core/a21880749") },
+  cpu7500x3d:{ role: "Processeur", name: "AMD Ryzen 5 7500X3D (6 cœurs, cache 3D, AM5)", price: 249.99, url: F("Processeur-AMD-Ryzen-5-7500X3D-6-coeurs-4-5-GHz/a22407555") },
+  cpu9700x:  { role: "Processeur", name: "AMD Ryzen 7 9700X (8 cœurs, AM5)", price: 299.99, url: F("Processeur-Amd-Ryzen-7-9700X-5-50Ghz-8-Core/a21880748") },
+  cpu7800x3d:{ role: "Processeur", name: "AMD Ryzen 7 7800X3D (8 cœurs, cache 3D, AM5)", price: 349.99, url: F("Processeur-AMD-Ryzen-7-7800X3D-4-2-GHz-AM5-8-Coeurs-104M-Cache/a21880746") },
+  cpu9950x3d:{ role: "Processeur", name: "AMD Ryzen 9 9950X3D (16 cœurs, cache 3D, AM5)", price: 699.99, url: F("Processeur-RYZEN-9-9950X3D-16-Core/a21880751") },
+  boardB650: { role: "Carte mère", name: "Gigabyte B650 EAGLE AX (AM5, DDR5, Wi-Fi 6, ATX)", price: 149.99, url: F("Carte-mere-GIGA-B650-EAGLE-AX-AM5-DDR5-3xM-2-WIFI-Type-C-ATX/a21848621") },
+  boardB850: { role: "Carte mère", name: "MSI B850 GAMING PRO WIFI6E (AM5, DDR5, ATX)", price: 189.99, url: F("Carte-mere-MSI-B850-GAMING-PRO-WIFI6E-ATX-Socket-AMD-AM5-Chipset-AMD-B850/a23400917") },
+  boardTomahawk: { role: "Carte mère", name: "MSI MAG B850 TOMAHAWK WIFI (AM5, DDR5, Wi-Fi 7, ATX)", price: 299.99, url: F("Carte-mere-MSI-MAG-B850-TOMAHAWK-WIFI-ATX-Socket-AM5-Chipset-AMD-B850/a22423385") },
+  ram16: { role: "Mémoire vive", name: "Corsair Vengeance 16 Go (2×8) DDR5-5200", price: 299.99, url: F("CORSAIR-Vengeance-DDR5-16-Go-2-x-8-Go-5200-MHz-CL40/a23318826") },
+  ram32: { role: "Mémoire vive", name: "Corsair Vengeance 32 Go (2×16) DDR5-5200", price: 549.99, url: F("CORSAIR-Vengeance-DDR5-kit-32-Go-2-x-16-Go-DIMM-288-broches-5200-MHz-PC5-41600-CL40-1-25-V-memoire-sans-tampon-non-ECC-noir/a21888773") },
+  ram64: { role: "Mémoire vive", name: "Corsair Vengeance 64 Go (2×32) DDR5-5200", price: 1099.99, url: F("CORSAIR-Vengeance-DDR5-kit-64-Go-2-x-32-Go-DIMM-288-broches-5200-MT-s-PC5-41600-CL40-1-25-V-memoire-sans-tampon-non-ECC-noir/a21888772") },
+  gpu5060:   { role: "Carte graphique", name: "Gigabyte GeForce RTX 5060 8G WINDFORCE MAX OC", price: 574.99, url: F("Carte-graphique-Gigabyte-Nvidia-GeForce-RTX-5060-8G-WINDFORCE-MAX-OC-V2/a23861776") },
+  gpu5060ti: { role: "Carte graphique", name: "Gigabyte GeForce RTX 5060 Ti EAGLE OC 8G", price: 599.99, url: F("Carte-graphique-Gigabyte-Nvidia-GeForce-RTX-5060-Ti-EAGLE-OC-8G/a22134042") },
+  gpu5070:   { role: "Carte graphique", name: "MSI GeForce RTX 5070 12G VENTUS 2X OC", price: 999.99, url: F("Carte-graphique-interne-GeForce-RTX-5070-12G-VENTUS-2X-OC/a22423356") },
+  gpu5070ti: { role: "Carte graphique", name: "MSI GeForce RTX 5070 Ti 16G VENTUS 3X OC", price: 1649.99, url: F("Carte-graphique-MSI-GeForce-RTX-5070-Ti-VENTUS-3X-OC-16-Go/a23131844") },
+  gpu5080:   { role: "Carte graphique", name: "Gigabyte GeForce RTX 5080 16G WINDFORCE OC V2", price: 2179.99, url: F("Carte-graphique-Gigabyte-Nvidia-GeForce-RTX-5080-16G-WINDFORCE-OC-V2-SFF/a23861773") },
+  ssd500: { role: "Stockage", name: "Crucial P310 500 Go SSD NVMe Gen4", price: 149.99, url: F("Crucial-P310-SSD-500-Go-interne-M-2-2280-PCIe-4-0-x4-NVMe/a22209146") },
+  ssd1to: { role: "Stockage", name: "Crucial E100 1 To SSD NVMe Gen4", price: 159.99, url: F("Crucial-E100-SSD-1-To-interne-M-2-2280-PCIe-4-0-x4-NVMe/a22699481") },
+  ssd2to: { role: "Stockage", name: "Verbatim Vi7000G 2 To SSD NVMe Gen4", price: 349.99, url: F("Disque-SSD-interne-Verbatim-Vi7000G-M-2-Gen-4-2-To-Noir/a23586349") },
+  psu650:  { role: "Alimentation", name: "Corsair RM650e 650 W Gold modulaire ATX 3.1", price: 84.99, url: F("CORSAIR-RMe-Series-RM650e-Alimentation-electrique-interne-ATX-3-1-80-PLUS-Gold-CA-100-240-V-650-Watt-Europe/a21867455") },
+  psu850:  { role: "Alimentation", name: "MSI MAG A850GL 850 W Gold modulaire PCIe 5", price: 119.99, url: F("MSI-MAG-A850GL-PCIE5-Alimentation-electrique-interne-ATX12V-3-0-EPS12V-80-PLUS-Gold-CA-100-240-V-850-Watt-PFC-active/a21867436") },
+  psu1000: { role: "Alimentation", name: "be quiet! Pure Power 13 M 1000 W Gold modulaire ATX 3.1", price: 139.99, url: F("Alimentation-PC-modulaire-Be-Quiet-Pure-Power-13-M-1000W-80-PLUS-Gold-Noir/a22235820") },
+  caseElite: { role: "Boîtier", name: "Cooler Master Elite 502 moyen tour noir (ATX)", price: 57.99, url: F("Boitier-PC-Cooler-Master-Elite-502-moyen-tour-noir/a21874741") },
+  caseNorth: { role: "Boîtier", name: "Fractal Design North moyen tour noir (ATX)", price: 129.99, url: F("Boitier-PC-Fractal-Design-North-moyen-tour-noir/a21884921") },
+  cool212: { role: "Refroidissement", name: "Cooler Master Hyper 212 (compatible AM5)", price: 24.99, url: F("Ventilateur-processeur-Cooler-Master-Hyper-212-noir/a21842347") },
+  coolAK620: { role: "Refroidissement", name: "DeepCool AK620 DIGITAL SE double tour", price: 59.99, url: F("Ventilateur-PC-AK620-DIGITAL-SE/a22165631") },
+};
 
 const TIERS = [
-  {
-    id: "essentielle", name: "L'Essentielle", price: 749,
-    badge: "Moins de 800 €",
-    cpu: ["Processeur 6 cœurs type Ryzen 5 / Core i5", "Parfait en Full HD et au quotidien"],
-    gpu: ["Carte graphique type RTX 5060 / RX 9060", "Full HD fluide, QHD en réglages adaptés"],
-    ram: "16 Go DDR5", board: "Carte mère B-series Wi-Fi", psu: "Alimentation 650 W Bronze",
-  },
-  {
-    id: "equilibree", name: "L'Équilibrée", price: 1099,
-    badge: "800 – 1 200 € · meilleur rapport performance / prix",
-    cpu: ["Processeur 6-8 cœurs type Ryzen 5 7600 / Core i5 récent", "Rapide en jeu comme en multitâche"],
-    gpu: ["Carte graphique type RTX 5060 Ti 16 Go / RX 9060 XT", "QHD confortable, Full HD très fluide"],
-    ram: "32 Go DDR5", board: "Carte mère B-series Wi-Fi", psu: "Alimentation 750 W Gold",
-  },
-  {
-    id: "performance", name: "La Performance", price: 1549,
-    badge: "1 200 – 1 800 €",
-    cpu: ["Processeur 8 cœurs type Ryzen 7 / Core i7", "Jeu, stream et création sans broncher"],
-    gpu: ["Carte graphique type RTX 5070 / RX 9070", "QHD ultra, 4K en réglages élevés"],
-    ram: "32 Go DDR5 rapide", board: "Carte mère B/X-series Wi-Fi 6E", psu: "Alimentation 850 W Gold",
-  },
-  {
-    id: "hautdegamme", name: "La Haut de Gamme", price: 2199,
-    badge: "1 800 – 2 500 €",
-    cpu: ["Processeur gaming type Ryzen 7 X3D / Core i7 K", "Le choix des joueurs exigeants"],
-    gpu: ["Carte graphique type RTX 5070 Ti / RTX 5080", "4K fluide, ray tracing sans compromis"],
-    ram: "32 à 64 Go DDR5 rapide", board: "Carte mère X-series Wi-Fi 7", psu: "Alimentation 850-1000 W Gold/Platinium",
-  },
-  {
-    id: "reve", name: "Le PC de Rêve", price: 3299,
-    badge: "Plus de 2 500 € · sans compromis",
-    cpu: ["Processeur type Ryzen 9 X3D / Core i9", "Le sommet, en jeu comme en création"],
-    gpu: ["Carte graphique type RTX 5080 / RTX 5090", "4K ultra, ray tracing maximal"],
-    ram: "64 Go DDR5 rapide", board: "Carte mère X-series haut de gamme Wi-Fi 7", psu: "Alimentation 1000 W+ Platinium",
-  },
+  { id: "essentielle", name: "L'Essentielle Gaming", badge: "Autour de 1 500 € · Full HD fluide",
+    parts: ["cpu9600x", "boardB650", "ram16", "gpu5060", "ssd500", "psu650", "caseElite", "cool212"] },
+  { id: "x3d", name: "La X3D Compétitive", badge: "Autour de 1 900 € · fluidité maximale",
+    parts: ["cpu7500x3d", "boardB650", "ram32", "gpu5060ti", "ssd1to", "psu650", "caseElite", "cool212"] },
+  { id: "performance", name: "La Performance QHD", badge: "Autour de 2 500 € · QHD confortable",
+    parts: ["cpu9700x", "boardB850", "ram32", "gpu5070", "ssd1to", "psu850", "caseNorth", "coolAK620"] },
+  { id: "hautdegamme", name: "La Haut de Gamme", badge: "Autour de 4 000 € · QHD ultra / 4K",
+    parts: ["cpu7800x3d", "boardTomahawk", "ram64", "gpu5070ti", "ssd2to", "psu850", "caseNorth", "coolAK620"] },
+  { id: "reve", name: "Le PC de Rêve", badge: "5 000 € et plus · sans compromis",
+    parts: ["cpu9950x3d", "boardTomahawk", "ram64", "gpu5080", "ssd2to", "psu1000", "caseNorth", "coolAK620"] },
 ];
 
-const BUDGET_TIER = { b800: 0, b1200: 1, b1800: 2, b2500: 3, bplus: 4 };
+const BUDGET_TIER = { b950: 0, b1500: 0, b1900: 1, b2500: 2, b4000: 3, b5000: 4 };
 
 function pickTier(a) {
   let idx;
   if (a.budget && a.budget !== "bunknown") {
     idx = BUDGET_TIER[a.budget];
   } else {
-    // Pas de budget annoncé : on déduit de l'usage et de l'ambition.
     idx = 1;
     if (a.usage === "bureautique" || a.usage === "familial") idx = 0;
     if (a.resolution === "1440p" || a.quality === "ultra") idx = Math.max(idx, 2);
     if (a.resolution === "4k") idx = Math.max(idx, 3);
     if (a.multitask === "pro" || a.usage === "creation") idx = Math.max(idx, 2);
   }
-  // Bureautique pure : pas besoin de monter dans les gammes gaming.
   if (a.usage === "bureautique" && (a.games || []).includes("aucun")) idx = Math.min(idx, 1);
   return TIERS[idx];
 }
@@ -327,132 +337,135 @@ function pickTier(a) {
 function buildConfig(a) {
   const tier = pickTier(a);
   const creator = a.usage === "creation" || a.multitask === "pro";
-  const parts = [];
-  let total = tier.price;
+  let keys = [...tier.parts];
 
-  parts.push({ role: "Processeur", name: creator && tier.id !== "essentielle"
-      ? "Processeur multi-cœurs type Ryzen 9 / Core i7-i9"
-      : tier.cpu[0],
-    sub: creator ? "Priorité au nombre de cœurs pour vos rendus et exports" : tier.cpu[1] });
-
-  if (a.usage === "bureautique" && (a.games || []).includes("aucun") && tier.id === "essentielle") {
-    parts.push({ role: "Graphique", name: "Graphique intégré au processeur", sub: "Largement suffisant pour bureautique, visio et vidéo — budget réinvesti ailleurs" });
-    total -= 200;
-  } else {
-    parts.push({ role: "Carte graphique", name: tier.gpu[0], sub: tier.gpu[1] });
+  // Bureautique pure sur l'entrée de gamme : graphique intégré, pas de carte dédiée.
+  const noGpu = (a.usage === "bureautique" || a.usage === "familial")
+    && (a.games || []).includes("aucun") && tier.id === "essentielle";
+  if (noGpu) {
+    keys = keys.filter((k) => !k.startsWith("gpu"));
+    // Palier bureautique/familial ~957,93 € : SSD 1 To par défaut (+10 € vs 500 Go).
+    if (!a.storage || a.storage === "500") keys = keys.map((k) => (k === "ssd500" ? "ssd1to" : k));
   }
 
-  const ram = (a.multitask === "lourd" || a.multitask === "pro" || creator)
-    ? (tier.id === "reve" ? "64 Go DDR5 rapide" : "32 Go DDR5 (64 Go en option)")
-    : tier.ram;
-  parts.push({ role: "Mémoire vive", name: ram, sub: a.multitask === "leger" ? "Confortable pour des années d'usage quotidien" : "De quoi garder jeu, Discord et logiciels ouverts sans ralentir" });
+  // Stockage demandé : on remplace par le SSD Fnac correspondant
+  // (plafond 2 To en vente directe Fnac, le complément se voit en magasin).
+  const ssdByAnswer = { "500": "ssd500", "1000": "ssd1to", "2000": "ssd2to", "4000": "ssd2to" };
+  if (ssdByAnswer[a.storage] && !(noGpu && a.storage === "500")) {
+    keys = keys.map((k) => (k.startsWith("ssd") ? ssdByAnswer[a.storage] : k));
+  }
 
-  const storageMap = {
-    "500": ["SSD NVMe 500 Go", "Démarrage et chargements quasi instantanés", -40],
-    "1000": ["SSD NVMe 1 To", "Démarrage et chargements quasi instantanés", 0],
-    "2000": ["SSD NVMe 2 To rapide", "Grosse bibliothèque, chargements quasi instantanés", 90],
-    "4000": ["SSD NVMe 4 To (ou 2 × 2 To)", "Tout garder en local, chargements quasi instantanés", 240],
-  };
-  const st = storageMap[a.storage] || storageMap["1000"];
-  parts.push({ role: "Stockage", name: st[0], sub: st[1] });
-  total += st[2];
+  // Stream / création / multitâche lourd : RAM renforcée si le palier est en 16 Go.
+  if ((a.multitask === "lourd" || a.multitask === "pro" || creator || a.usage === "gaming-stream")
+      && keys.includes("ram16")) {
+    keys = keys.map((k) => (k === "ram16" ? "ram32" : k));
+  }
 
-  parts.push({ role: "Carte mère", name: tier.board,
-    sub: a.connectivity === "ethernet" ? "Ethernet gigabit, évolutive" :
-         a.connectivity === "wifi-bt" ? "Wi-Fi et Bluetooth intégrés, évolutive" : "Wi-Fi intégré, évolutive" });
-  parts.push({ role: "Alimentation", name: tier.psu, sub: "Marge de puissance pour faire évoluer la config plus tard" });
+  const styleNote = {
+    rgb: "Vous vouliez du RGB : ce boîtier sobre est celui vérifié en vente directe Fnac, un vendeur vous montrera les variantes lumineuses compatibles en magasin.",
+    compact: "Vous vouliez du compact : cette carte mère ATX demande un moyen tour, un vendeur vous montrera l'alternative compacte en magasin.",
+    showcase: "Vous vouliez une vitrine XXL : un vendeur vous montrera les grands boîtiers vitrés compatibles en magasin.",
+  }[a.style];
 
-  const caseMap = {
-    sobre: ["Boîtier sobre noir/blanc, panneaux pleins", "Discret, il se fond dans la pièce", 0],
-    rgb: ["Boîtier gaming vitré RGB", "Vitre latérale, ventilateurs lumineux synchronisés", 40],
-    compact: ["Boîtier compact (micro-ATX / mini-ITX)", "Petit encombrement, composants adaptés au format", 30],
-    showcase: ["Grand boîtier vitrine vitré", "Double vitre, la config en exposition", 90],
-    peuimporte: ["Boîtier bien ventilé, meilleur rapport qualité / prix", "Airflow soigné pour des composants au frais", 0],
-  };
-  const cs = caseMap[a.style] || caseMap.peuimporte;
-  parts.push({ role: "Boîtier", name: cs[0], sub: cs[1] });
-  total += cs[2];
-
-  const coolingMap = {
-    silencieux: ["Refroidissement silencieux (gros ventirad ou watercooling 240 mm)", "Ventilateurs lents et silencieux, même en jeu", 60],
-    equilibre: ["Refroidissement performant et discret", "Bon équilibre température / bruit", 0],
-    perf: ["Refroidissement orienté performance", "Températures minimales, fréquences maximales", 0],
-  };
-  const cl = coolingMap[a.noise] || coolingMap.equilibre;
-  parts.push({ role: "Refroidissement", name: cl[0], sub: cl[1] });
-  total += cl[2];
-
-  return { tier, parts, total };
+  const parts = keys.map((k) => {
+    const p = { ...PARTS[k] };
+    if (p.role === "Boîtier" && styleNote) p.sub = styleNote;
+    if (p.role === "Stockage" && a.storage === "4000") {
+      p.sub = "Plafond actuel en vente directe Fnac : un second disque se voit en magasin.";
+    }
+    if (p.role === "Carte mère") {
+      p.sub = a.connectivity === "ethernet"
+        ? "Ethernet et Wi-Fi intégrés, socket AM5 évolutif."
+        : "Wi-Fi et Bluetooth intégrés, socket AM5 évolutif.";
+    }
+    return p;
+  });
+  if (noGpu) {
+    parts.splice(3, 0, {
+      role: "Graphique", name: "Graphique intégré au processeur", price: 0,
+      sub: "Largement suffisant pour bureautique, visio et vidéo.",
+    });
+  }
+  const total = parts.reduce((sum, p) => sum + p.price, 0);
+  const shownTier = noGpu
+    ? { ...tier, name: "La Bureautique / Familiale", badge: "Autour de 950 € · travail, études, famille" }
+    : tier;
+  return { tier: shownTier, parts, total };
 }
+
+/* Accessoires vendus par la Fnac, vérifiés le 11/12/2026 (mêmes critères).
+   Le budget annoncé borne la proposition : si le produit dépasse, on le dit
+   et on garde le prix réel plutôt que d'inventer un prix. */
 
 function buildAccessories(a) {
   const items = [];
   let total = 0;
-  const add = (role, name, sub, price) => { items.push({ role, name, sub, price }); total += price; };
+  const add = (role, name, sub, price, url, budgetCap) => {
+    if (budgetCap != null && price > budgetCap) {
+      sub = (sub ? sub + " — " : "") + "au-dessus du budget annoncé, c'est le modèle Fnac le plus proche";
+    }
+    items.push({ role, name, sub, price, url });
+    total += price;
+  };
 
   if (a["screen-need"] === "need") {
     const screens = {
-      "24-1080": ["Écran 24\" Full HD 180 Hz", "Ultra-fluide en compétitif, réactif", 169],
-      "27-1440": ["Écran 27\" QHD 165-180 Hz", "Netteté et fluidité, le format équilibré", 279],
-      "ultrawide": ["Écran ultra-large 34\" incurvé QHD", "Immersion jeu/film, productivité double fenêtre", 449],
-      "32-4k": ["Écran 32\" 4K", "Détails maximaux, fidélité des couleurs", 549],
-      "double": ["Deux écrans 24-27\"", "Jouer d'un côté, tout le reste de l'autre", 449],
-      "conseil": [null, null, 0], // résolu ci-dessous selon la tour
+      "24-1080": ["Écran iiyama G-MASTER 24\" Full HD 240 Hz", "Ultra-fluide en compétitif", 109.99, F("iiyama-G-MASTER-Red-Eagle-G2471HS-B1-Ecran-LED-jeux-24-1920-x-1080-Full-HD-1080p-240-Hz-Fast-IPS-350-cd-m-1000-1-0-3-ms-HDMI-DisplayPort-haut-parleurs-noir-mat/a22719346")],
+      "27-1440": ["Écran Koorui 27\" QHD 320 Hz", "Netteté et fluidité, le format équilibré", 169.99, F("Ecran-PC-Gaming-Koorui-G2721E-27-320-Hz-QHD/a21792246")],
+      "ultrawide": ["Écran Samsung Odyssey G5 34\" incurvé UWQHD 180 Hz", "Immersion jeu/film, double fenêtre au travail", 219.99, F("Ecran-PC-Gaming-Samsung-Odyssey-G5-G55H-34-Incurve-180-Hz-UWQHD/a23935582")],
+      "32-4k": ["Écran iiyama ProLite 32\" 4K", "Détails maximaux, fidélité des couleurs", 429.99, F("Ecran-PC-iiyama-ProLite-XUB3293UHSN-B5-32-4K-Noir/a18240987")],
+      "double": ["Deux écrans iiyama 24\" Full HD 240 Hz", "Jouer d'un côté, tout le reste de l'autre", 219.98, F("iiyama-G-MASTER-Red-Eagle-G2471HS-B1-Ecran-LED-jeux-24-1920-x-1080-Full-HD-1080p-240-Hz-Fast-IPS-350-cd-m-1000-1-0-3-ms-HDMI-DisplayPort-haut-parleurs-noir-mat/a22719346")],
     };
-    let s = screens[a["screen-type"]] || screens.conseil;
-    if (!s[0]) {
+    let s = screens[a["screen-type"]];
+    if (!s) { // conseil selon la tour et les jeux
       const tier = pickTier(a);
       s = (a.games || []).includes("esport") && a.resolution !== "4k"
-        ? ["Écran 24\" Full HD 180 Hz+", "Pensé pour votre jeu compétitif : la fluidité d'abord", 179]
-        : tier.id === "essentielle"
-          ? ["Écran 24\" Full HD 144 Hz+", "Assorti à votre tour : fluide sans la brider", 169]
-          : ["Écran 27\" QHD 165-180 Hz", "Assorti à votre tour : le meilleur équilibre netteté / fluidité", 279];
+        ? screens["24-1080"]
+        : tier.id === "essentielle" ? screens["24-1080"] : screens["27-1440"];
     }
-    // Le budget écran borne la proposition.
-    const cap = { s200: 199, s350: 349, s600: 599, splus: Infinity }[a["screen-budget"]] ?? Infinity;
-    if (s[2] > cap) s = [s[0] + " (version dans votre budget)", s[1] + " — on choisira le modèle qui rentre dans l'enveloppe", cap];
-    add("Écran", s[0], s[1], s[2]);
+    const cap = { s150: 150, s250: 250, s450: 450, splus: Infinity }[a["screen-budget"]];
+    add("Écran", s[0], s[1], s[2], s[3], cap);
   }
 
   if (a.keyboard && a.keyboard !== "have") {
     const kb = {
-      bureau: ["Clavier confortable avec pavé numérique", "Frappe douce pour les longues journées", 39],
-      meca: ["Clavier mécanique gaming rétroéclairé", "Switches réactifs, frappe précise et agréable", 89],
-      sansfil: ["Clavier sans fil", "Bureau épuré, autonomie de plusieurs semaines", 69],
-      compact: ["Clavier compact mécanique (sans pavé numérique)", "Plus de place pour la souris, posture naturelle", 79],
+      bureau: ["Clavier Logitech K120 filaire", "Simple, confortable, pavé numérique", 14.99, F("Clavier-ergonomique-filaire-Logitech-K120-PC-Noir/a2998080")],
+      meca: ["Clavier mécanique gaming The G-Lab Keyz Platinium TKL RGB", "Switches rouges, rétroéclairé", 39.99, F("Clavier-Gamer-The-G-Lab-Keyz-Plati-Tkl-Format-Tkl-Mecanique-Switch-Rouge-Low-Profile-Rgb-Noir/a23004395")],
+      sansfil: ["Clavier sans fil Cherry KW 9200 MINI", "Bluetooth, bureau épuré", 84.99, F("CHERRY-KW-9200-MINI-Clavier-sans-fil-2-4-GHz-Bluetooth-5-0-AZERTY-Francais-commutateur-CHERRY-SX-noir/a21913277")],
+      compact: ["Clavier The G-Lab Keyz Platinium TKL RGB", "Format compact sans pavé numérique, plus de place pour la souris", 39.99, F("Clavier-Gamer-The-G-Lab-Keyz-Plati-Tkl-Format-Tkl-Mecanique-Switch-Rouge-Low-Profile-Rgb-Noir/a23004395")],
     }[a.keyboard];
-    const cap = { k50: 49, k100: 99, kplus: 149 }[a["keyboard-budget"]] ?? kb[2];
-    add("Clavier", kb[0], kb[1], Math.min(kb[2], cap));
+    const cap = { k25: 25, k60: 60, kplus: Infinity }[a["keyboard-budget"]];
+    add("Clavier", kb[0], kb[1], kb[2], kb[3], cap);
   }
 
   if (a.mouse && a.mouse !== "have") {
     const ms = {
-      bureau: ["Souris ergonomique sans fil", "Confort toute la journée, clics silencieux", 39],
-      gaming: ["Souris gaming légère, capteur haute précision", "Visée nette, glisse parfaite", 59],
-      mmo: ["Souris MMO à boutons latéraux", "Vos sorts et macros sous le pouce", 69],
-      verticale: ["Souris verticale ergonomique", "Poignet en position naturelle", 49],
+      bureau: ["Souris HP 1000 filaire", "Simple et confortable au quotidien", 13.99, F("HP-1000-Souris-filaire-USB-noir-pour-Victus-15L-by-HP-Victus-by-HP-Laptop-16-Pavilion-TP01-Spectre-x360-Laptop/a14876671")],
+      gaming: ["Souris gaming sans fil Logitech G502 X Lightspeed", "Capteur haute précision, visée nette", 79.99, F("Souris-Gaming-Sans-Fil-Logitech-G502-X-Lightspeed-pour-PC-ou-Mac-Noir/a17244170")],
+      "gaming-sansfil": ["Souris gaming sans fil Logitech G502 X Lightspeed", "Liberté totale, capteur de précision", 79.99, F("Souris-Gaming-Sans-Fil-Logitech-G502-X-Lightspeed-pour-PC-ou-Mac-Noir/a17244170")],
+      verticale: ["Souris verticale Logitech Lift", "Poignet en position naturelle", 42.99, F("Souris-ergonomique-verticale-sans-fil-Bluetooth-Logitech-Souris-Logitech-Lift-Gris-graphite/a16870370")],
     }[a.mouse];
-    const cap = { m40: 39, m80: 79, mplus: 129 }[a["mouse-budget"]] ?? ms[2];
-    add("Souris", ms[0], ms[1], Math.min(ms[2], cap));
+    const cap = { m25: 25, m60: 60, mplus: Infinity }[a["mouse-budget"]];
+    add("Souris", ms[0], ms[1], ms[2], ms[3], cap);
   }
 
   const audio = {
-    "casque-gaming": ["Casque gaming avec micro détachable", "Son spatial pour entendre l'ennemi avant de le voir", 79],
-    "casque-sansfil": ["Casque sans fil", "Musique, appels et jeu, sans câble", 99],
-    "enceintes": ["Enceintes de bureau 2.0/2.1", "Le son dans la pièce, sans rien sur la tête", 69],
+    "casque-gaming": ["Casque gaming sans fil Razer Barracuda X", "Micro amovible, pour jouer en équipe", 67.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
+    "casque-sansfil": ["Casque sans fil Razer Barracuda X", "Musique, appels et jeu, sans câble", 67.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
+    "enceintes": ["Enceintes Logitech Z407 2.1 Bluetooth", "Le son dans la pièce, sans rien sur la tête", 109.99, F("Logitech-Z407-Android-Edition-systeme-de-haut-parleur-pour-PC-Canal-2-1-sans-fil-Bluetooth-USB-40-Watt-Totale-gris-graphite/a15205485")],
   }[a.audio];
-  if (audio) add("Son", audio[0], audio[1], audio[2]);
+  if (audio) add("Son", audio[0], audio[1], audio[2], audio[3]);
 
   const extrasMap = {
-    webcam: ["Webcam Full HD / 2K", "Visio nette, stream propre", 59],
-    manette: ["Manette sans fil", "L'alliée des jeux solo et de course", 59],
-    tapis: ["Grand tapis de bureau", "Glisse régulière, bureau protégé", 25],
-    chaise: ["Chaise bureau / gaming", "Assise et dossier pensés pour durer des heures", 199],
-    bras: ["Bras articulé pour écran", "Hauteur et angle parfaits, bureau libéré", 49],
+    webcam: ["Webcam Logitech Brio 100 Full HD", "Visio nette, stream propre", 29.99, F("Webcam-Logitech-Brio-100-Full-HD-Graphite/a18446392")],
+    manette: ["Manette sans fil Xbox Carbon Black", "L'alliée des jeux solo et de course", 64.99, F("Manette-sans-fil-Microsoft-pour-Xbox-Carbon-Black/a21420229")],
+    tapis: ["Grand tapis SteelSeries QCK XXL", "Glisse régulière, bureau protégé", 30.99, F("Tapis-de-souris-SteelSeries-QCK-XXL-Noir/a8773294")],
+    chaise: ["Chaise gaming Razer Tarok Essentials X", "Assise pensée pour les longues sessions", 129.99, F("Chaise-de-bureau-Gaming-Razer-Tarok-Essentials-X-Cloth-Design-par-Zen-Noir/a20647083")],
+    bras: ["Bras d'écran articulé T'nB Ergo 17-32\"", "Hauteur et angle parfaits, bureau libéré", 39.99, F("T-nB-ErgoMeca-Bras-D-ecran-Articule-pour-Moniteur-17-a-32-Pouces/a22450405")],
   };
   for (const e of a.extras || []) {
     const x = extrasMap[e];
-    if (x) add("Petit plus", x[0], x[1], x[2]);
+    if (x) add("Petit plus", x[0], x[1], x[2], x[3]);
   }
 
   return { items, total };
@@ -468,7 +481,11 @@ function buildWhy(a, tier) {
   if (a.usage === "creation" || a.multitask === "pro") why.push("Pour la création, le nombre de cœurs et la RAM font gagner un temps fou à l'export : c'est là qu'on a mis l'effort.");
   if (a.resolution === "4k") why.push("La 4K quadruple les pixels du Full HD : seule une carte graphique haut de gamme la tient sans compromis, c'est elle le cœur du budget.");
   if (a.resolution === "1440p") why.push("Le QHD est le meilleur compromis actuel : bien plus net que le Full HD, sans exiger la carte graphique d'une config 4K.");
-  if (a.noise === "silencieux") why.push("Vous vouliez du silence : gros refroidissement et ventilateurs lents, la tour reste discrète même en pleine partie.");
+  if (a.noise === "silencieux") {
+    why.push(tier.id === "essentielle" || tier.id === "x3d"
+      ? "Vous vouliez du silence : on part sur un refroidissement simple et efficace, et un vendeur pourra vous proposer l'option la plus discrète en magasin."
+      : "Vous vouliez du silence : gros refroidissement double tour, la tour reste discrète même en pleine partie.");
+  }
   if (a.lifespan === "7ans" || a.lifespan === "upgrade") why.push("Pensée pour durer et évoluer : alimentation avec marge, carte mère récente, place pour ajouter RAM et stockage plus tard.");
   if (a.budget === "bunknown") why.push("Sans budget imposé, on a visé l'équilibre : la gamme où chaque euro supplémentaire rapporte le plus de performance.");
   if (!why.length) why.push("Une configuration équilibrée : aucun composant ne bride les autres, c'est là que se joue la vraie performance.");
@@ -485,6 +502,7 @@ const visibleQuestions = () => QUESTIONS.filter((q) => !q.showIf || q.showIf(ans
 
 function showScreen(name) {
   $("screen-quiz").hidden = name !== "quiz";
+  $("screen-optimize").hidden = name !== "optimize";
   $("screen-result").hidden = name !== "result";
 }
 
@@ -572,8 +590,9 @@ function partRow(p, showPrice) {
   const role = document.createElement("span");
   role.className = "part-role";
   role.textContent = p.role;
-  const name = document.createElement("span");
+  const name = document.createElement(p.url ? "a" : "span");
   name.className = "part-name";
+  if (p.url) { name.href = p.url; name.target = "_blank"; name.rel = "noopener"; }
   name.textContent = p.name;
   if (p.sub) {
     const small = document.createElement("small");
@@ -584,25 +603,32 @@ function partRow(p, showPrice) {
   if (showPrice && p.price != null) {
     const price = document.createElement("span");
     price.className = "part-price";
-    price.textContent = "≈ " + eur(p.price);
+    price.textContent = p.price ? eur(p.price) : "inclus";
     row.appendChild(price);
   }
   return row;
 }
 
+let lastResult = null;
+
 function renderResult() {
   showScreen("result");
   const { tier, parts, total } = buildConfig(answers);
   const acc = buildAccessories(answers);
+  lastResult = { mode: "create", tier, parts, total, acc, why: buildWhy(answers, tier) };
 
   $("resultTitle").textContent = tier.name + ", rien que pour vous.";
   $("resultIntro").textContent =
     "Voici la tour que nous vous recommandons — et que nous pouvons fabriquer en magasin. " +
     "Montrez cet écran à un vendeur pour valider les composants en stock et le devis exact.";
+  $("resultKicker").textContent = "Votre PC de rêve";
+  $("whyTitle").textContent = "Pourquoi cette configuration pour vous";
+  $("partsTitle").textContent = "Les composants de votre tour";
+  $("accTitle").textContent = "Vos accessoires";
   $("recoBadge").textContent = tier.badge;
   $("recoName").textContent = "Tour " + tier.name;
-  $("recoPrice").textContent = "≈ " + eur(total);
-  $("recoPriceNote").textContent = "tour seule, estimation indicative";
+  $("recoPrice").textContent = eur(Math.round(total * 100) / 100);
+  $("recoPriceNote").textContent = "tour seule, prix fnac.com du 11 décembre 2026";
 
   const why = $("recoWhy");
   why.innerHTML = "";
@@ -614,7 +640,7 @@ function renderResult() {
 
   const partsBox = $("recoParts");
   partsBox.innerHTML = "";
-  for (const p of parts) partsBox.appendChild(partRow(p, false));
+  for (const p of parts) partsBox.appendChild(partRow(p, true));
 
   $("accessoriesBlock").hidden = acc.items.length === 0;
   const accBox = $("recoAccessories");
@@ -634,12 +660,12 @@ function renderResult() {
     ? "Total estimé tour + accessoires : "
     : "Total estimé de la tour : ";
   const strong = document.createElement("strong");
-  strong.textContent = "≈ " + eur(total + acc.total);
+  strong.textContent = eur(Math.round((total + acc.total) * 100) / 100);
   $("recoTotal").append(totalText, strong);
 
   $("recoNotice").textContent =
-    "Ébauche : composants donnés en exemples de gammes et prix indicatifs, " +
-    "le devis final dépend des références en stock en magasin. " + serviceNote;
+    "Composants vendus par la Fnac et compatibles entre eux, prix relevés sur fnac.com " +
+    "le 11 décembre 2026. Le devis final se fait en magasin selon les stocks. " + serviceNote;
 
   document.querySelector(".screen:not([hidden])").scrollTop = 0;
 }
@@ -657,13 +683,440 @@ for (const ev of ["pointerdown", "keydown"]) {
   }, { passive: true });
 }
 
+
+/* ================= Voie « Optimiser mon setup » =================
+   Le client dit ce qu'il a déjà : il tape les premières lettres, le site
+   propose des modèles connus, confirme (« c'est ça que vous avez ? »),
+   puis propose des améliorations vendues par la Fnac. La compatibilité
+   avec sa machine actuelle (carte mère, alimentation, boîtier) se valide
+   en magasin avant tout achat : c'est écrit sur l'écran de résultat. */
+
+const KNOWN = {
+  gpu: [
+    ["GTX 1050 Ti", 1], ["GTX 1060", 1], ["GTX 1650", 1], ["GTX 1660 Super", 2],
+    ["RTX 2060", 2], ["RTX 2070", 2], ["RTX 2080", 3], ["RTX 3050", 2],
+    ["RTX 3060", 3], ["RTX 3060 Ti", 3], ["RTX 3070", 4], ["RTX 3080", 5],
+    ["RTX 4060", 4], ["RTX 4060 Ti", 4], ["RTX 4070", 5], ["RTX 4070 Ti", 6],
+    ["RTX 4080", 7], ["RTX 5060", 5], ["RTX 5060 Ti", 5], ["RTX 5070", 6],
+    ["RTX 5070 Ti", 7], ["RTX 5080", 8],
+    ["Radeon RX 5700 XT", 3], ["Radeon RX 6600", 3], ["Radeon RX 6700 XT", 4],
+    ["Radeon RX 7600", 4], ["Radeon RX 7800 XT", 6],
+    ["Graphique intégré (pas de carte dédiée)", 0],
+  ],
+  cpu: [
+    ["Intel Core i3 (ancien)", 1], ["Intel Core i5-8400", 1], ["Intel Core i5-10400", 2],
+    ["Intel Core i5-11400", 2], ["Intel Core i5-12400", 3], ["Intel Core i5-13400", 4],
+    ["Intel Core i5-14600K", 5], ["Intel Core i7-8700", 2], ["Intel Core i7-10700", 3],
+    ["Intel Core i7-12700", 4], ["Intel Core i7-13700", 5], ["Intel Core i7-14700", 6],
+    ["Intel Core i9-12900", 5], ["Intel Core i9-13900", 6],
+    ["AMD Ryzen 3 3100", 1], ["AMD Ryzen 5 2600", 1], ["AMD Ryzen 5 3600", 2],
+    ["AMD Ryzen 5 5600", 3], ["AMD Ryzen 5 5600X", 3], ["AMD Ryzen 5 7600", 4],
+    ["AMD Ryzen 5 9600X", 5], ["AMD Ryzen 7 3700X", 3], ["AMD Ryzen 7 5800X", 4],
+    ["AMD Ryzen 7 5800X3D", 5], ["AMD Ryzen 7 7700", 5], ["AMD Ryzen 7 7800X3D", 6],
+    ["AMD Ryzen 7 9700X", 6], ["AMD Ryzen 9 5900X", 5], ["AMD Ryzen 9 7900", 6],
+  ],
+  ram: [
+    ["4 Go DDR3", 0], ["8 Go DDR4", 1], ["16 Go DDR4", 2], ["32 Go DDR4", 3],
+    ["8 Go DDR5", 1], ["16 Go DDR5", 2], ["32 Go DDR5", 4], ["64 Go DDR5", 5],
+  ],
+  storage: [
+    ["Disque dur mécanique (HDD)", 0], ["SSD SATA 240 Go", 1], ["SSD SATA 500 Go", 1],
+    ["SSD NVMe 500 Go", 2], ["SSD NVMe 1 To", 3], ["SSD NVMe 2 To", 4],
+    ["SSD NVMe 4 To", 5],
+  ],
+  screen: [
+    ["Écran 21-24\" Full HD 60 Hz", 1], ["Écran 24\" Full HD 144 Hz", 3],
+    ["Écran 24\" Full HD 240 Hz", 4], ["Écran 27\" Full HD 60 Hz", 1],
+    ["Écran 27\" QHD 144 Hz", 4], ["Écran 27\" QHD 240 Hz et plus", 5],
+    ["Écran ultra-large 34\"", 5], ["Écran 32\" 4K", 5],
+    ["TV utilisée comme écran", 1],
+  ],
+  keyboard: [
+    ["Clavier bureautique classique", 1], ["Clavier mécanique gaming", 3],
+    ["Clavier sans fil", 2],
+  ],
+  mouse: [
+    ["Souris bureautique classique", 1], ["Souris gaming filaire", 3],
+    ["Souris gaming sans fil", 4], ["Souris verticale ergonomique", 2],
+  ],
+  audio: [
+    ["Casque basique / écouteurs", 1], ["Casque gaming", 3],
+    ["Casque sans fil", 3], ["Enceintes de bureau", 2],
+  ],
+};
+
+const OPT_STEPS = [
+  { id: "gpu", role: "Carte graphique", q: "Quelle carte graphique avez-vous ?", hint: "Tapez les premières lettres, par exemple « RTX 30 » ou « GTX ».", ph: "Ex. : RTX 3060, GTX 1660…" },
+  { id: "cpu", role: "Processeur", q: "Et votre processeur ?", hint: "Par exemple « Ryzen 5 » ou « i5 ». Si vous ne savez pas, ce n'est pas grave.", ph: "Ex. : Ryzen 5 5600, Core i5…" },
+  { id: "ram", role: "Mémoire vive", q: "Combien de mémoire vive (RAM) ?", hint: "Tapez la quantité, par exemple « 16 ».", ph: "Ex. : 16 Go DDR4…" },
+  { id: "storage", role: "Stockage", q: "Votre stockage principal ?", hint: "SSD ou disque dur classique, et sa taille si vous la connaissez.", ph: "Ex. : SSD NVMe 1 To, HDD…" },
+  { id: "screen", role: "Écran", q: "Quel écran utilisez-vous ?", hint: "Taille et fluidité si vous les connaissez, sinon tapez « 24 » ou « 27 ».", ph: "Ex. : 27 QHD, 24 Full HD…" },
+  { id: "keyboard", role: "Clavier", q: "Votre clavier, c'est plutôt… ?", hint: "Tapez « mécanique », « sans fil » ou « classique ».", ph: "Ex. : mécanique gaming…" },
+  { id: "mouse", role: "Souris", q: "Et votre souris ?", hint: "Tapez « gaming », « sans fil » ou « classique ».", ph: "Ex. : gaming sans fil…" },
+  { id: "audio", role: "Son", q: "Pour le son, vous utilisez quoi ?", hint: "Casque, écouteurs, enceintes… tapez les premières lettres.", ph: "Ex. : casque gaming…" },
+];
+
+let optStep = 0;
+let optAnswers = {};
+let optPending = null;
+
+const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+
+function optSuggestions(stepId, query) {
+  const q = normalize(query);
+  const list = KNOWN[stepId].map(([name, score]) => ({ name, score }));
+  if (!q) return list.slice(0, 6);
+  const starts = list.filter((x) => normalize(x.name).startsWith(q));
+  const includes = list.filter((x) => !starts.includes(x) && normalize(x.name).includes(q));
+  return [...starts, ...includes].slice(0, 6);
+}
+
+function enterOptimize() {
+  document.body.classList.remove("is-idle");
+  document.body.classList.add("is-app");
+  $("appScreen").removeAttribute("inert");
+  optAnswers = {};
+  optStep = 0;
+  showScreen("optimize");
+  renderOptStep();
+  resetIdleTimer();
+}
+
+function renderOptStep() {
+  const s = OPT_STEPS[optStep];
+  optPending = null;
+  $("optConfirm").hidden = true;
+  $("optBackBtn").style.visibility = optStep === 0 ? "hidden" : "visible";
+  const pct = Math.round((optStep / OPT_STEPS.length) * 100);
+  $("optProgressFill").style.width = pct + "%";
+  $("optProgress").setAttribute("aria-valuenow", pct);
+  $("optQuestion").textContent = s.q;
+  $("optHint").textContent = s.hint;
+  const input = $("optInput");
+  input.placeholder = s.ph;
+  input.value = "";
+  renderOptSuggestions("");
+  setTimeout(() => input.focus(), 50);
+}
+
+function renderOptSuggestions(query) {
+  const s = OPT_STEPS[optStep];
+  const box = $("optSuggestions");
+  box.innerHTML = "";
+  const found = optSuggestions(s.id, query);
+  for (const item of found) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "answer-btn opt-suggestion";
+    const label = document.createElement("span");
+    label.textContent = item.name;
+    const check = document.createElement("span");
+    check.className = "answer-check";
+    check.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg>';
+    btn.append(label, check);
+    btn.addEventListener("click", () => proposeOpt(item));
+    box.appendChild(btn);
+  }
+  if (query.trim() && !found.some((x) => normalize(x.name) === normalize(query))) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "answer-btn opt-suggestion opt-free";
+    const label = document.createElement("span");
+    label.textContent = `C'est : « ${query.trim()} »`;
+    const small = document.createElement("small");
+    small.textContent = "On le note tel quel, un vendeur vérifiera avec vous";
+    label.appendChild(small);
+    btn.appendChild(label);
+    btn.addEventListener("click", () => proposeOpt({ name: query.trim(), score: null }));
+    box.appendChild(btn);
+  }
+}
+
+function proposeOpt(item) {
+  optPending = item;
+  $("optConfirmText").textContent = `C'est bien ça que vous avez : ${item.name} ?`;
+  $("optConfirm").hidden = false;
+  $("optConfirm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  resetIdleTimer();
+}
+
+function answerOpt(item) {
+  const s = OPT_STEPS[optStep];
+  optAnswers[s.id] = item;
+  optStep += 1;
+  if (optStep >= OPT_STEPS.length) renderOptimizeResult();
+  else renderOptStep();
+  resetIdleTimer();
+}
+
+/* Améliorations proposées : produits vendus par la Fnac (vérifiés le
+   11/12/2026), classées par impact probable. */
+function buildUpgrades(a) {
+  const up = [];
+  const add = (priority, role, name, sub, price, url) =>
+    up.push({ priority, role, name, sub, price, url });
+  const score = (id) => (a[id] && a[id].score != null ? a[id].score : null);
+
+  const gpu = score("gpu");
+  if (gpu != null && gpu <= 2) {
+    add(1, "Carte graphique", PARTS.gpu5060ti.name,
+      "Le plus gros saut de fluidité pour vos jeux — alimentation et boîtier à valider en magasin",
+      PARTS.gpu5060ti.price, PARTS.gpu5060ti.url);
+  } else if (gpu != null && gpu <= 4) {
+    add(2, "Carte graphique", PARTS.gpu5070.name,
+      "Pour passer au QHD confortable ou pousser les détails — alimentation et boîtier à valider en magasin",
+      PARTS.gpu5070.price, PARTS.gpu5070.url);
+  }
+
+  const storage = score("storage");
+  if (storage != null && storage <= 1) {
+    add(1, "Stockage", PARTS.ssd1to.name,
+      "Démarrage et chargements transformés par rapport à un disque classique ou un petit SSD",
+      PARTS.ssd1to.price, PARTS.ssd1to.url);
+  } else if (storage === 2) {
+    add(3, "Stockage", PARTS.ssd2to.name,
+      "De la place pour vos jeux sans jongler avec les désinstallations",
+      PARTS.ssd2to.price, PARTS.ssd2to.url);
+  }
+
+  const ram = score("ram");
+  if (ram != null && ram <= 2) {
+    add(2, "Mémoire vive", PARTS.ram32.name,
+      "32 Go : jeux récents, stream et multitâche sans ralentissements — type de mémoire à valider selon votre carte mère",
+      PARTS.ram32.price, PARTS.ram32.url);
+  }
+
+  const cpu = score("cpu");
+  if (cpu != null && cpu <= 2) {
+    add(3, "Processeur", PARTS.cpu7500x3d.name,
+      "Le processeur gaming malin — implique souvent carte mère et mémoire récentes, on vous fera le devis complet en magasin",
+      PARTS.cpu7500x3d.price, PARTS.cpu7500x3d.url);
+  }
+
+  const screen = score("screen");
+  if (screen != null && screen <= 1) {
+    add(2, "Écran", "Écran iiyama G-MASTER 24\" Full HD 240 Hz",
+      "La fluidité que votre carte graphique peut déjà offrir, enfin visible",
+      109.99, F("iiyama-G-MASTER-Red-Eagle-G2471HS-B1-Ecran-LED-jeux-24-1920-x-1080-Full-HD-1080p-240-Hz-Fast-IPS-350-cd-m-1000-1-0-3-ms-HDMI-DisplayPort-haut-parleurs-noir-mat/a22719346"));
+  } else if (screen === 3 || screen === 4) {
+    add(4, "Écran", "Écran Koorui 27\" QHD 320 Hz",
+      "Plus grand, plus net, toujours ultra-fluide",
+      169.99, F("Ecran-PC-Gaming-Koorui-G2721E-27-320-Hz-QHD/a21792246"));
+  }
+
+  if (score("keyboard") === 1) {
+    add(4, "Clavier", "Clavier mécanique gaming The G-Lab Keyz Platinium TKL RGB",
+      "Frappe nette et réactive, rétroéclairé", 39.99,
+      F("Clavier-Gamer-The-G-Lab-Keyz-Plati-Tkl-Format-Tkl-Mecanique-Switch-Rouge-Low-Profile-Rgb-Noir/a23004395"));
+  }
+  if (score("mouse") === 1) {
+    add(4, "Souris", "Souris gaming sans fil Logitech G502 X Lightspeed",
+      "Capteur haute précision, visée nette, sans câble", 79.99,
+      F("Souris-Gaming-Sans-Fil-Logitech-G502-X-Lightspeed-pour-PC-ou-Mac-Noir/a17244170"));
+  }
+  if (score("audio") === 1) {
+    add(4, "Son", "Casque gaming sans fil Razer Barracuda X",
+      "Micro amovible, pour jouer en équipe", 67.99,
+      F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706"));
+  }
+
+  up.sort((x, y) => x.priority - y.priority);
+  return up;
+}
+
+function renderOptimizeResult() {
+  showScreen("result");
+  const current = OPT_STEPS.map((s) => ({
+    role: s.role,
+    name: optAnswers[s.id] ? optAnswers[s.id].name : "Non renseigné",
+    price: 0,
+  }));
+  const upgrades = buildUpgrades(optAnswers);
+  const total = upgrades.reduce((sum, p) => sum + p.price, 0);
+  const why = upgrades.length
+    ? upgrades.slice(0, 3).map((p) => `${p.role} : ${p.sub.charAt(0).toLowerCase() + p.sub.slice(1)}.`)
+    : ["Votre setup est déjà bien équilibré : rien d'urgent à changer. Un vendeur peut vérifier les réglages et l'entretien avec vous."];
+
+  lastResult = { mode: "optimize", current, upgrades, total, why };
+
+  $("resultKicker").textContent = "Optimiser mon setup";
+  $("resultTitle").textContent = "Votre setup, en mieux";
+  $("resultIntro").textContent = "Voici ce que vous avez aujourd'hui, et les améliorations qui changeraient vraiment quelque chose.";
+  $("recoBadge").textContent = upgrades.length ? `${upgrades.length} amélioration${upgrades.length > 1 ? "s" : ""} proposée${upgrades.length > 1 ? "s" : ""}` : "Setup déjà équilibré";
+  $("recoName").textContent = "Plan d'optimisation";
+  $("recoPrice").textContent = upgrades.length ? eur(Math.round(total * 100) / 100) : "0 €";
+  $("recoPriceNote").textContent = upgrades.length ? "si vous prenez tout, prix fnac.com du 11 décembre 2026" : "rien à acheter dans l'immédiat";
+  $("whyTitle").textContent = "Ce qui ferait la différence";
+  $("partsTitle").textContent = "Ce que vous avez déjà";
+  $("accTitle").textContent = "Les améliorations proposées (vendues par la Fnac)";
+
+  const whyBox = $("recoWhy");
+  whyBox.innerHTML = "";
+  for (const w of why) {
+    const li = document.createElement("li");
+    li.textContent = w;
+    whyBox.appendChild(li);
+  }
+  const partsBox = $("recoParts");
+  partsBox.innerHTML = "";
+  for (const p of current) partsBox.appendChild(partRow(p, false));
+
+  const accBox = $("recoAccessories");
+  accBox.innerHTML = "";
+  $("accessoriesBlock").hidden = !upgrades.length;
+  for (const p of upgrades) accBox.appendChild(partRow(p, true));
+
+  $("recoTotal").innerHTML = "";
+  if (upgrades.length) {
+    const label = document.createElement("span");
+    label.textContent = "Total des améliorations proposées";
+    const strong = document.createElement("strong");
+    strong.textContent = eur(Math.round(total * 100) / 100);
+    $("recoTotal").append(label, strong);
+  }
+  $("recoNotice").textContent =
+    "Améliorations vendues par la Fnac, prix relevés sur fnac.com le 11 décembre 2026. " +
+    "Avant tout achat, un vendeur valide la compatibilité avec votre machine actuelle " +
+    "(carte mère, alimentation, place dans le boîtier) et les stocks en magasin.";
+  window.scrollTo({ top: 0 });
+  resetIdleTimer();
+}
+
+
+/* ================= Envoi de la configuration par mail =================
+   Choix de Guillaume (11/12/2026) : FormSubmit, sans compte.
+   L'autoresponse FormSubmit (copie de la config envoyée au client) exige
+   le reCAPTCHA activé et un envoi de formulaire classique, pas AJAX :
+   le navigateur part donc sur la page de vérification FormSubmit, puis
+   revient sur le site (?mail=envoye). Chaque envoi est aussi copié à
+   l'adresse configurée dans l'action du formulaire (index.html).
+   Première utilisation : FormSubmit envoie un mail d'activation à cette
+   adresse, à confirmer une fois ; il fournit ensuite une chaîne aléatoire
+   qui remplace l'adresse dans l'action (à mettre à jour dans index.html). */
+
+function buildConfigEmailText() {
+  if (lastResult.mode === "optimize") {
+    const { current, upgrades, total, why } = lastResult;
+    return [
+      "Bonjour,",
+      "",
+      "Voici le plan d'optimisation de votre setup, préparé à la Fnac Jeanne d'Arc (Toulouse) :",
+      "",
+      "CE QUE VOUS AVEZ DÉJÀ",
+      ...current.map((p) => `- ${p.role} : ${p.name}`),
+      "",
+      "LES AMÉLIORATIONS PROPOSÉES (vendues par la Fnac)",
+      ...(upgrades.length
+        ? upgrades.map((p) => `- ${p.role} : ${p.name} — ${eur(p.price)}${p.url ? `\n  ${p.url}` : ""}`)
+        : ["- Votre setup est déjà bien équilibré, rien d'urgent à changer."]),
+      "",
+      `TOTAL DES AMÉLIORATIONS : ${eur(Math.round(total * 100) / 100)}`,
+      "",
+      "Ce qui ferait la différence :",
+      ...why.map((w) => `- ${w}`),
+      "",
+      "Prix relevés sur fnac.com le 11 décembre 2026. Avant tout achat, un vendeur valide",
+      "la compatibilité avec votre machine actuelle et les stocks. Montrez ce mail à un",
+      "vendeur de la Fnac Jeanne d'Arc pour en discuter.",
+      "",
+      "À très vite en magasin !",
+    ].join("\n");
+  }
+  const { tier, parts, total, acc, why } = lastResult;
+  const lines = [
+    "Bonjour,",
+    "",
+    "Voici la configuration PC sur mesure créée pour vous à la Fnac Jeanne d'Arc (Toulouse) :",
+    "",
+    `TOUR ${tier.name.toUpperCase()} — environ ${eur(total)}`,
+    ...parts.map((p) => `- ${p.role} : ${p.name}${p.url ? `\n  ${p.url}` : ""}`),
+  ];
+  if (acc.items.length) {
+    lines.push("", "VOS ACCESSOIRES");
+    for (const p of acc.items) {
+      lines.push(`- ${p.role} : ${p.name} — environ ${eur(p.price)}${p.url ? `\n  ${p.url}` : ""}`);
+    }
+  }
+  lines.push(
+    "",
+    `TOTAL ESTIMÉ : environ ${eur(total + acc.total)}`,
+    "",
+    "Pourquoi cette configuration pour vous :",
+    ...why.map((w) => `- ${w}`),
+    "",
+    "Composants vendus par la Fnac et compatibles entre eux. Prix relevés sur fnac.com,",
+    "le devis final se fait en magasin selon les stocks. Montrez ce mail à un vendeur",
+    "de la Fnac Jeanne d'Arc pour valider et fabriquer votre PC.",
+    "",
+    "À très vite en magasin !",
+  );
+  return lines.join("\n");
+}
+
+function openMailModal() {
+  $("mailError").hidden = true;
+  $("mailStatus").hidden = true;
+  $("mailInput").value = "";
+  $("mailSubmitBtn").disabled = false;
+  $("mailModal").hidden = false;
+  setTimeout(() => $("mailInput").focus(), 50);
+}
+function closeMailModal() { $("mailModal").hidden = true; }
+
 /* ================= Branchements ================= */
 
 $("idleScreen").addEventListener("click", enterApp);
 $("startQuizBtn").addEventListener("click", (e) => { e.stopPropagation(); enterApp(); });
+$("startOptimizeBtn").addEventListener("click", (e) => { e.stopPropagation(); enterOptimize(); });
+$("optInput").addEventListener("input", (e) => { $("optConfirm").hidden = true; renderOptSuggestions(e.target.value); resetIdleTimer(); });
+$("optInput").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const first = optSuggestions(OPT_STEPS[optStep].id, e.target.value)[0];
+  if (first) proposeOpt(first);
+  else if (e.target.value.trim()) proposeOpt({ name: e.target.value.trim(), score: null });
+});
+$("optConfirmYes").addEventListener("click", () => { if (optPending) answerOpt(optPending); });
+$("optConfirmNo").addEventListener("click", () => { optPending = null; $("optConfirm").hidden = true; $("optInput").focus(); });
+$("optUnknownBtn").addEventListener("click", () => answerOpt({ name: "Je ne sais pas", score: null }));
+$("optNoneBtn").addEventListener("click", () => answerOpt({ name: "Je n'en ai pas", score: 0 }));
+$("optBackBtn").addEventListener("click", () => { if (optStep > 0) { optStep -= 1; renderOptStep(); } });
 $("homeBtn").addEventListener("click", goIdle);
-$("restartBtn").addEventListener("click", enterApp);
-$("printBtn").addEventListener("click", () => window.print());
+$("restartBtn").addEventListener("click", goIdle);
+$("mailBtn").addEventListener("click", openMailModal);
+$("mailCancelBtn").addEventListener("click", closeMailModal);
+$("mailModal").addEventListener("click", (e) => { if (e.target === $("mailModal")) closeMailModal(); });
+$("mailForm").addEventListener("submit", (e) => {
+  const email = $("mailInput").value.trim();
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  $("mailError").hidden = valid;
+  if (!valid) {
+    e.preventDefault();
+    $("mailInput").focus();
+    return;
+  }
+  if ($("mailForm").action.includes("REMPLACER-PAR-EMAIL")) {
+    // Aperçu v2 publié avant le branchement de l'adresse de référence :
+    // on ne soumet rien tant que FormSubmit n'est pas configuré.
+    e.preventDefault();
+    const status = $("mailStatus");
+    status.hidden = false;
+    status.textContent = "L'envoi par mail arrive très bientôt sur cette borne. En attendant, montrez cet écran à un vendeur.";
+    return;
+  }
+  // La configuration complète part dans le champ « Configuration » :
+  // le client la reçoit en copie via l'autoresponse FormSubmit.
+  $("mailConfigField").value = buildConfigEmailText();
+  $("mailSubmitBtn").disabled = true;
+  const status = $("mailStatus");
+  status.hidden = false;
+  status.textContent = "Petite vérification anti-robot, puis votre configuration part par mail…";
+  // Pas de preventDefault : envoi natif vers FormSubmit (captcha), retour via _next.
+});
+if (new URLSearchParams(location.search).get("mail") === "envoye") {
+  $("mailSentBanner").hidden = false;
+  history.replaceState(null, "", location.pathname);
+}
 $("quizBackBtn").addEventListener("click", () => {
   if (step > 0) { step -= 1; renderQuestion(); }
 });
