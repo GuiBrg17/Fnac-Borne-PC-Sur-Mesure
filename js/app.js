@@ -459,7 +459,7 @@ function buildAccessories(a) {
     webcam: ["Webcam Logitech Brio 100 Full HD", "Visio nette, stream propre", 29.99, F("Webcam-Logitech-Brio-100-Full-HD-Graphite/a18446392")],
     manette: ["Manette sans fil Xbox Carbon Black", "L'alliée des jeux solo et de course", 64.99, F("Manette-sans-fil-Microsoft-pour-Xbox-Carbon-Black/a21420229")],
     tapis: ["Grand tapis SteelSeries QCK XXL", "Glisse régulière, bureau protégé", 30.99, F("Tapis-de-souris-SteelSeries-QCK-XXL-Noir/a8773294")],
-    chaise: ["Chaise gaming Razer Tarok Essentials X", "Assise pensée pour les longues sessions", 129.99, F("Chaise-de-bureau-Gaming-Razer-Tarok-Essentials-X-Cloth-Design-par-Zen-Noir/a20647083")],
+    chaise: ["Chaise gaming Berserker Gaming Luxury Honor", "Assise pensée pour les longues sessions, coussins lombaire et cervical", 129.99, F("Chaise-gaming-Berserker-Gaming-Luxury-Honor-Noir-et-Bleu/a23200326")],
     bras: ["Bras d'écran articulé T'nB Ergo 17-32\"", "Hauteur et angle parfaits, bureau libéré", 39.99, F("T-nB-ErgoMeca-Bras-D-ecran-Articule-pour-Moniteur-17-a-32-Pouces/a22450405")],
   };
   for (const e of a.extras || []) {
