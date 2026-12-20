@@ -4,7 +4,7 @@
 // (questions conditionnelles : on ne demande la qualité et le budget que si
 // le client a besoin de l'accessoire). À la fin : une configuration complète,
 // argumentée selon les réponses, que le magasin peut fabriquer.
-// v2 : produits vendus par la Fnac, compatibles, prix fnac.com du 11/12/2026 ;
+// v2 : produits vendus par la Fnac, compatibles, prix fnac.com du 20/12/2026 ;
 // envoi de la configuration par mail via FormSubmit.
 
 const $ = (id) => document.getElementById(id);
@@ -266,7 +266,7 @@ const QUESTIONS = [
 ];
 /* ================= Configurations réelles Fnac =================
    Produits vendus par la Fnac elle-même sur fnac.com (pas de marketplace),
-   vérifiés fiche par fiche le 11 décembre 2026 : « en stock en ligne »,
+   vérifiés fiche par fiche le 20 décembre 2026 : « en stock en ligne »,
    « livré par fnac ». Prix = prix affiché sur la fiche ce jour-là.
    Plateforme unique AMD AM5 + DDR5 : toutes les pièces sont compatibles
    (socket, format ATX, longueur carte graphique vs boîtier, alimentation
@@ -392,7 +392,7 @@ function buildConfig(a) {
   return { tier: shownTier, parts, total };
 }
 
-/* Accessoires vendus par la Fnac, vérifiés le 11/12/2026 (mêmes critères).
+/* Accessoires vendus par la Fnac, vérifiés le 20/12/2026 (mêmes critères).
    Le budget annoncé borne la proposition : si le produit dépasse, on le dit
    et on garde le prix réel plutôt que d'inventer un prix. */
 
@@ -627,7 +627,7 @@ function renderResult() {
   $("recoBadge").textContent = tier.badge;
   $("recoName").textContent = "Tour " + tier.name;
   $("recoPrice").textContent = eur(Math.round(total * 100) / 100);
-  $("recoPriceNote").textContent = "tour seule, prix fnac.com du 11 décembre 2026";
+  $("recoPriceNote").textContent = "tour seule, prix fnac.com du 20 décembre 2026";
 
   const why = $("recoWhy");
   why.innerHTML = "";
@@ -664,7 +664,7 @@ function renderResult() {
 
   $("recoNotice").textContent =
     "Composants vendus par la Fnac et compatibles entre eux, prix relevés sur fnac.com " +
-    "le 11 décembre 2026. Le devis final se fait en magasin selon les stocks. " + serviceNote;
+    "le 20 décembre 2026. Le devis final se fait en magasin selon les stocks. " + serviceNote;
 
   document.querySelector(".screen:not([hidden])").scrollTop = 0;
 }
@@ -849,7 +849,7 @@ function answerOpt(item) {
 }
 
 /* Améliorations proposées : produits vendus par la Fnac (vérifiés le
-   11/12/2026), classées par impact probable. */
+   20/12/2026), classées par impact probable. */
 function buildUpgrades(a) {
   const up = [];
   const add = (priority, role, name, sub, price, url) =>
@@ -944,7 +944,7 @@ function renderOptimizeResult() {
   $("recoBadge").textContent = upgrades.length ? `${upgrades.length} amélioration${upgrades.length > 1 ? "s" : ""} proposée${upgrades.length > 1 ? "s" : ""}` : "Setup déjà équilibré";
   $("recoName").textContent = "Plan d'optimisation";
   $("recoPrice").textContent = upgrades.length ? eur(Math.round(total * 100) / 100) : "0 €";
-  $("recoPriceNote").textContent = upgrades.length ? "si vous prenez tout, prix fnac.com du 11 décembre 2026" : "rien à acheter dans l'immédiat";
+  $("recoPriceNote").textContent = upgrades.length ? "si vous prenez tout, prix fnac.com du 20 décembre 2026" : "rien à acheter dans l'immédiat";
   $("whyTitle").textContent = "Ce qui ferait la différence";
   $("partsTitle").textContent = "Ce que vous avez déjà";
   $("accTitle").textContent = "Les améliorations proposées (vendues par la Fnac)";
@@ -974,7 +974,7 @@ function renderOptimizeResult() {
     $("recoTotal").append(label, strong);
   }
   $("recoNotice").textContent =
-    "Améliorations vendues par la Fnac, prix relevés sur fnac.com le 11 décembre 2026. " +
+    "Améliorations vendues par la Fnac, prix relevés sur fnac.com le 20 décembre 2026. " +
     "Avant tout achat, un vendeur valide la compatibilité avec votre machine actuelle " +
     "(carte mère, alimentation, place dans le boîtier) et les stocks en magasin.";
   window.scrollTo({ top: 0 });
@@ -983,7 +983,7 @@ function renderOptimizeResult() {
 
 
 /* ================= Envoi de la configuration par mail =================
-   Choix de Guillaume (11/12/2026) : FormSubmit, sans compte.
+   Choix de Guillaume (20/12/2026) : FormSubmit, sans compte.
    L'autoresponse FormSubmit (copie de la config envoyée au client) exige
    le reCAPTCHA activé et un envoi de formulaire classique, pas AJAX :
    le navigateur part donc sur la page de vérification FormSubmit, puis
@@ -1006,7 +1006,7 @@ function buildConfigEmailText() {
       "",
       "LES AMÉLIORATIONS PROPOSÉES (vendues par la Fnac)",
       ...(upgrades.length
-        ? upgrades.map((p) => `- ${p.role} : ${p.name} — ${eur(p.price)}${p.url ? `\n  ${p.url}` : ""}`)
+        ? upgrades.map((p) => `- ${p.role} : ${p.name} — ${eur(p.price)}`)
         : ["- Votre setup est déjà bien équilibré, rien d'urgent à changer."]),
       "",
       `TOTAL DES AMÉLIORATIONS : ${eur(Math.round(total * 100) / 100)}`,
@@ -1014,7 +1014,7 @@ function buildConfigEmailText() {
       "Ce qui ferait la différence :",
       ...why.map((w) => `- ${w}`),
       "",
-      "Prix relevés sur fnac.com le 11 décembre 2026. Avant tout achat, un vendeur valide",
+      "Prix relevés sur fnac.com le 20 décembre 2026. Avant tout achat, un vendeur valide",
       "la compatibilité avec votre machine actuelle et les stocks. Montrez ce mail à un",
       "vendeur de la Fnac Jeanne d'Arc pour en discuter.",
       "",
@@ -1028,12 +1028,12 @@ function buildConfigEmailText() {
     "Voici la configuration PC sur mesure créée pour vous à la Fnac Jeanne d'Arc (Toulouse) :",
     "",
     `TOUR ${tier.name.toUpperCase()} — environ ${eur(total)}`,
-    ...parts.map((p) => `- ${p.role} : ${p.name}${p.url ? `\n  ${p.url}` : ""}`),
+    ...parts.map((p) => `- ${p.role} : ${p.name}`),
   ];
   if (acc.items.length) {
     lines.push("", "VOS ACCESSOIRES");
     for (const p of acc.items) {
-      lines.push(`- ${p.role} : ${p.name} — environ ${eur(p.price)}${p.url ? `\n  ${p.url}` : ""}`);
+      lines.push(`- ${p.role} : ${p.name} — environ ${eur(p.price)}`);
     }
   }
   lines.push(
