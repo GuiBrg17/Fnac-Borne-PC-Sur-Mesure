@@ -165,7 +165,7 @@ const QUESTIONS = [
       { value: "24-1080", label: "24 pouces Full HD", sub: "Compact, parfait pour le compétitif et les petits bureaux" },
       { value: "27-1440", label: "27 pouces QHD", sub: "Le format le plus équilibré aujourd'hui" },
       { value: "ultrawide", label: "Ultra-large incurvé", sub: "Immersion totale en jeu et en film, double fenêtre au travail" },
-      { value: "32-4k", label: "32 pouces 4K", sub: "Détails maximaux, idéal création et grands jeux solo" },
+      { value: "32-4k", label: "27 pouces 4K", sub: "Détails maximaux, idéal création et grands jeux solo" },
       { value: "double", label: "Deux écrans", sub: "Jouer d'un côté, Discord / travail de l'autre" },
       { value: "conseil", label: "Conseillez-moi", sub: "Le meilleur choix pour ma tour et mon budget" },
     ],
@@ -279,7 +279,6 @@ const PARTS = {
   cpu9600x:  { role: "Processeur", name: "AMD Ryzen 5 9600X (6 cœurs, AM5)", price: 179.99, url: F("Processeur-Amd-Ryzen-5-9600X-5-40Ghz-6-Core/a21880749") },
   cpu7500x3d:{ role: "Processeur", name: "AMD Ryzen 5 7500X3D (6 cœurs, cache 3D, AM5)", price: 249.99, url: F("Processeur-AMD-Ryzen-5-7500X3D-6-coeurs-4-5-GHz/a22407555") },
   cpu9700x:  { role: "Processeur", name: "AMD Ryzen 7 9700X (8 cœurs, AM5)", price: 299.99, url: F("Processeur-Amd-Ryzen-7-9700X-5-50Ghz-8-Core/a21880748") },
-  cpu7800x3d:{ role: "Processeur", name: "AMD Ryzen 7 7800X3D (8 cœurs, cache 3D, AM5)", price: 349.99, url: F("Processeur-AMD-Ryzen-7-7800X3D-4-2-GHz-AM5-8-Coeurs-104M-Cache/a21880746") },
   cpu9950x3d:{ role: "Processeur", name: "AMD Ryzen 9 9950X3D (16 cœurs, cache 3D, AM5)", price: 699.99, url: F("Processeur-RYZEN-9-9950X3D-16-Core/a21880751") },
   boardB650: { role: "Carte mère", name: "Gigabyte B650 EAGLE AX (AM5, DDR5, Wi-Fi 6, ATX)", price: 149.99, url: F("Carte-mere-GIGA-B650-EAGLE-AX-AM5-DDR5-3xM-2-WIFI-Type-C-ATX/a21848621") },
   boardB850: { role: "Carte mère", name: "MSI B850 GAMING PRO WIFI6E (AM5, DDR5, ATX)", price: 189.99, url: F("Carte-mere-MSI-B850-GAMING-PRO-WIFI6E-ATX-Socket-AMD-AM5-Chipset-AMD-B850/a23400917") },
@@ -293,11 +292,11 @@ const PARTS = {
   gpu5070ti: { role: "Carte graphique", name: "MSI GeForce RTX 5070 Ti 16G VENTUS 3X OC", price: 1649.99, url: F("Carte-graphique-MSI-GeForce-RTX-5070-Ti-VENTUS-3X-OC-16-Go/a23131844") },
   gpu5080:   { role: "Carte graphique", name: "Gigabyte GeForce RTX 5080 16G WINDFORCE OC V2", price: 2179.99, url: F("Carte-graphique-Gigabyte-Nvidia-GeForce-RTX-5080-16G-WINDFORCE-OC-V2-SFF/a23861773") },
   ssd500: { role: "Stockage", name: "Crucial P310 500 Go SSD NVMe Gen4", price: 149.99, url: F("Crucial-P310-SSD-500-Go-interne-M-2-2280-PCIe-4-0-x4-NVMe/a22209146") },
-  ssd1to: { role: "Stockage", name: "Crucial E100 1 To SSD NVMe Gen4", price: 159.99, url: F("Crucial-E100-SSD-1-To-interne-M-2-2280-PCIe-4-0-x4-NVMe/a22699481") },
+  ssd1to: { role: "Stockage", name: "Lexar Play 2280 1 To SSD NVMe Gen4 (dissipateur intégré)", price: 179.99, url: F("Disque-SSD-interne-Lexar-Play-2280-1-To-pour-PS5-Noir-et-Argent/a20837773") },
   ssd2to: { role: "Stockage", name: "Verbatim Vi7000G 2 To SSD NVMe Gen4", price: 349.99, url: F("Disque-SSD-interne-Verbatim-Vi7000G-M-2-Gen-4-2-To-Noir/a23586349") },
-  psu650:  { role: "Alimentation", name: "Corsair RM650e 650 W Gold modulaire ATX 3.1", price: 84.99, url: F("CORSAIR-RMe-Series-RM650e-Alimentation-electrique-interne-ATX-3-1-80-PLUS-Gold-CA-100-240-V-650-Watt-Europe/a21867455") },
+  psu650:  { role: "Alimentation", name: "Corsair RM650e 650 W Gold modulaire ATX 3.1", price: 89.99, url: F("CORSAIR-RMe-Series-RM650e-Alimentation-electrique-interne-ATX-3-1-80-PLUS-Gold-CA-100-240-V-650-Watt-Europe/a21867455") },
   psu850:  { role: "Alimentation", name: "MSI MAG A850GL 850 W Gold modulaire PCIe 5", price: 119.99, url: F("MSI-MAG-A850GL-PCIE5-Alimentation-electrique-interne-ATX12V-3-0-EPS12V-80-PLUS-Gold-CA-100-240-V-850-Watt-PFC-active/a21867436") },
-  psu1000: { role: "Alimentation", name: "be quiet! Pure Power 13 M 1000 W Gold modulaire ATX 3.1", price: 139.99, url: F("Alimentation-PC-modulaire-Be-Quiet-Pure-Power-13-M-1000W-80-PLUS-Gold-Noir/a22235820") },
+  psu1000: { role: "Alimentation", name: "be quiet! Pure Power 13 M 1000 W Gold modulaire ATX 3.1", price: 118.99, url: F("Alimentation-PC-modulaire-Be-Quiet-Pure-Power-13-M-1000W-80-PLUS-Gold-Noir/a22235820") },
   caseElite: { role: "Boîtier", name: "Cooler Master Elite 502 moyen tour noir (ATX)", price: 57.99, url: F("Boitier-PC-Cooler-Master-Elite-502-moyen-tour-noir/a21874741") },
   caseNorth: { role: "Boîtier", name: "Fractal Design North moyen tour noir (ATX)", price: 129.99, url: F("Boitier-PC-Fractal-Design-North-moyen-tour-noir/a21884921") },
   cool212: { role: "Refroidissement", name: "Cooler Master Hyper 212 (compatible AM5)", price: 24.99, url: F("Ventilateur-processeur-Cooler-Master-Hyper-212-noir/a21842347") },
@@ -312,7 +311,7 @@ const TIERS = [
   { id: "performance", name: "La Performance QHD", badge: "Autour de 2 500 € · QHD confortable",
     parts: ["cpu9700x", "boardB850", "ram32", "gpu5070", "ssd1to", "psu850", "caseNorth", "coolAK620"] },
   { id: "hautdegamme", name: "La Haut de Gamme", badge: "Autour de 4 000 € · QHD ultra / 4K",
-    parts: ["cpu7800x3d", "boardTomahawk", "ram64", "gpu5070ti", "ssd2to", "psu850", "caseNorth", "coolAK620"] },
+    parts: ["cpu9700x", "boardTomahawk", "ram64", "gpu5070ti", "ssd2to", "psu850", "caseNorth", "coolAK620"] },
   { id: "reve", name: "Le PC de Rêve", badge: "5 000 € et plus · sans compromis",
     parts: ["cpu9950x3d", "boardTomahawk", "ram64", "gpu5080", "ssd2to", "psu1000", "caseNorth", "coolAK620"] },
 ];
@@ -413,7 +412,7 @@ function buildAccessories(a) {
       "24-1080": ["Écran iiyama G-MASTER 24\" Full HD 240 Hz", "Ultra-fluide en compétitif", 109.99, F("iiyama-G-MASTER-Red-Eagle-G2471HS-B1-Ecran-LED-jeux-24-1920-x-1080-Full-HD-1080p-240-Hz-Fast-IPS-350-cd-m-1000-1-0-3-ms-HDMI-DisplayPort-haut-parleurs-noir-mat/a22719346")],
       "27-1440": ["Écran Koorui 27\" QHD 320 Hz", "Netteté et fluidité, le format équilibré", 169.99, F("Ecran-PC-Gaming-Koorui-G2721E-27-320-Hz-QHD/a21792246")],
       "ultrawide": ["Écran Samsung Odyssey G5 34\" incurvé UWQHD 180 Hz", "Immersion jeu/film, double fenêtre au travail", 219.99, F("Ecran-PC-Gaming-Samsung-Odyssey-G5-G55H-34-Incurve-180-Hz-UWQHD/a23935582")],
-      "32-4k": ["Écran iiyama ProLite 32\" 4K", "Détails maximaux, fidélité des couleurs", 429.99, F("Ecran-PC-iiyama-ProLite-XUB3293UHSN-B5-32-4K-Noir/a18240987")],
+      "32-4k": ["Écran BenQ MA270U 27\" 4K IPS", "Détails maximaux, fidélité des couleurs", 499.99, F("Ecran-BENQ-MA270U-27-4K-60Hz-IPS-USB-C-Pivot-pour-MacBook/a21358992")],
       "double": ["Deux écrans iiyama 24\" Full HD 240 Hz", "Jouer d'un côté, tout le reste de l'autre", 219.98, F("iiyama-G-MASTER-Red-Eagle-G2471HS-B1-Ecran-LED-jeux-24-1920-x-1080-Full-HD-1080p-240-Hz-Fast-IPS-350-cd-m-1000-1-0-3-ms-HDMI-DisplayPort-haut-parleurs-noir-mat/a22719346")],
     };
     let s = screens[a["screen-type"]];
@@ -443,15 +442,15 @@ function buildAccessories(a) {
       bureau: ["Souris HP 1000 filaire", "Simple et confortable au quotidien", 13.99, F("HP-1000-Souris-filaire-USB-noir-pour-Victus-15L-by-HP-Victus-by-HP-Laptop-16-Pavilion-TP01-Spectre-x360-Laptop/a14876671")],
       gaming: ["Souris gaming sans fil Logitech G502 X Lightspeed", "Capteur haute précision, visée nette", 79.99, F("Souris-Gaming-Sans-Fil-Logitech-G502-X-Lightspeed-pour-PC-ou-Mac-Noir/a17244170")],
       "gaming-sansfil": ["Souris gaming sans fil Logitech G502 X Lightspeed", "Liberté totale, capteur de précision", 79.99, F("Souris-Gaming-Sans-Fil-Logitech-G502-X-Lightspeed-pour-PC-ou-Mac-Noir/a17244170")],
-      verticale: ["Souris verticale Logitech Lift", "Poignet en position naturelle", 42.99, F("Souris-ergonomique-verticale-sans-fil-Bluetooth-Logitech-Souris-Logitech-Lift-Gris-graphite/a16870370")],
+      verticale: ["Souris verticale Logitech Lift", "Poignet en position naturelle", 49.99, F("Souris-ergonomique-verticale-sans-fil-Bluetooth-Logitech-Souris-Logitech-Lift-Gris-graphite/a16870370")],
     }[a.mouse];
     const cap = { m25: 25, m60: 60, mplus: Infinity }[a["mouse-budget"]];
     add("Souris", ms[0], ms[1], ms[2], ms[3], cap);
   }
 
   const audio = {
-    "casque-gaming": ["Casque gaming sans fil Razer Barracuda X", "Micro amovible, pour jouer en équipe", 67.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
-    "casque-sansfil": ["Casque sans fil Razer Barracuda X", "Musique, appels et jeu, sans câble", 67.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
+    "casque-gaming": ["Casque gaming sans fil Razer Barracuda X", "Micro amovible, pour jouer en équipe", 119.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
+    "casque-sansfil": ["Casque sans fil Razer Barracuda X", "Musique, appels et jeu, sans câble", 119.99, F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706")],
     "enceintes": ["Enceintes Logitech Z407 2.1 Bluetooth", "Le son dans la pièce, sans rien sur la tête", 109.99, F("Logitech-Z407-Android-Edition-systeme-de-haut-parleur-pour-PC-Canal-2-1-sans-fil-Bluetooth-USB-40-Watt-Totale-gris-graphite/a15205485")],
   }[a.audio];
   if (audio) add("Son", audio[0], audio[1], audio[2], audio[3]);
@@ -916,7 +915,7 @@ function buildUpgrades(a) {
   }
   if (score("audio") === 1) {
     add(4, "Son", "Casque gaming sans fil Razer Barracuda X",
-      "Micro amovible, pour jouer en équipe", 67.99,
+      "Micro amovible, pour jouer en équipe", 119.99,
       F("Casque-PC-Gaming-sans-fil-Razer-Barracuda-X-Edition-2022-Noir/a16986706"));
   }
 
