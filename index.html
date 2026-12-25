@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
-<link rel="stylesheet" href="css/kiosk.css?v=4">
-<script type="module" src="js/app.js?v=8"></script>
+<link rel="stylesheet" href="css/kiosk.css?v=5">
+<script type="module" src="js/app.js?v=9"></script>
 </head>
 <body class="is-idle">
 
@@ -39,19 +39,27 @@
   <div class="idle-copy">
     <p class="idle-hello">Bonjour&nbsp;!</p>
     <h1 class="idle-title">Créez votre PC de rêve, on le fabrique pour vous.</h1>
-    <p class="idle-sub">Tour sur mesure uniquement — pas de portable. Deux possibilités&nbsp;: on crée votre PC de rêve ensemble, ou on optimise le setup que vous avez déjà.</p>
+    <p class="idle-sub">Tour sur mesure uniquement — pas de portable. Quatre possibilités&nbsp;: on vous guide, vous composez tout seul, vous choisissez une config toute prête, ou on optimise le setup que vous avez déjà.</p>
   </div>
 
   <div class="idle-cta-wrap">
     <button type="button" class="btn btn-big btn-dark" id="startQuizBtn">
       <svg aria-hidden="true"><use href="#i-pc"/></svg>
-      Créer mon PC de rêve
+      <span>Créer mon PC de rêve<small>Quelques questions, on compose votre tour pour vous</small></span>
+    </button>
+    <button type="button" class="btn btn-big" id="startDiyBtn">
+      <svg aria-hidden="true"><use href="#i-pc"/></svg>
+      <span>Je fais ma config tout seul<small>Vous choisissez chaque pièce, le prix se calcule en direct</small></span>
+    </button>
+    <button type="button" class="btn btn-big" id="startExpertsBtn">
+      <svg aria-hidden="true"><use href="#i-spark"/></svg>
+      <span>Le choix de nos experts<small>Des configurations toutes prêtes, sans se prendre la tête</small></span>
     </button>
     <button type="button" class="btn btn-big" id="startOptimizeBtn">
       <svg aria-hidden="true"><use href="#i-spark"/></svg>
-      Optimiser mon setup
+      <span>Optimiser mon setup<small>Dites-nous ce que vous avez déjà, on vous propose mieux</small></span>
     </button>
-    <p class="idle-hint">« Créer » : quelques questions, on compose votre tour. « Optimiser » : dites-nous ce que vous avez déjà, on vous propose mieux. Sans inscription, sans engagement.</p>
+    <p class="idle-hint">Dans tous les cas, vous repartez avec votre configuration par mail. Sans inscription, sans engagement.</p>
   </div>
 
   <p class="mail-sent-banner" id="mailSentBanner" hidden>✓ Configuration envoyée ! Si vous ne la voyez pas, vérifiez vos spams et marquez-la comme « non-spam ».</p>
@@ -117,6 +125,41 @@
     </div>
   </section>
 
+
+  <section class="screen" id="screen-diy" hidden aria-label="Je fais ma config tout seul">
+    <div class="quiz-top">
+      <button type="button" class="btn btn-ghost" id="diyBackBtn">
+        <svg aria-hidden="true"><use href="#i-back"/></svg>
+        Retour
+      </button>
+      <p class="quiz-phase">Je fais ma config tout seul</p>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression de la configuration" id="diyProgress">
+      <div class="progress-fill" id="diyProgressFill"></div>
+    </div>
+    <h1 class="screen-title" id="diyQuestion"></h1>
+    <p class="screen-sub" id="diyHint"></p>
+    <div class="answers" id="diyAnswers"></div>
+    <p class="diy-warning" id="diyWarning" hidden></p>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn-dark btn-big" id="diyNextBtn" hidden>Voir ma configuration</button>
+    </div>
+    <p class="diy-total" id="diyTotal" aria-live="polite"></p>
+  </section>
+
+  <section class="screen" id="screen-experts" hidden aria-label="Le choix de nos experts">
+    <div class="quiz-top">
+      <button type="button" class="btn btn-ghost" id="expertsBackBtn">
+        <svg aria-hidden="true"><use href="#i-back"/></svg>
+        Retour
+      </button>
+      <p class="quiz-phase">Le choix de nos experts</p>
+    </div>
+    <h1 class="screen-title">Nos configurations toutes prêtes</h1>
+    <p class="screen-sub">Trois configurations équilibrées, composées avec des pièces vendues par la Fnac et compatibles entre elles. Touchez celle qui vous plaît pour voir le détail et la recevoir par mail.</p>
+    <div class="expert-cards" id="expertCards"></div>
+  </section>
+
   <section class="screen" id="screen-result" hidden aria-label="Votre configuration" aria-live="polite">
     <p class="result-kicker" id="resultKicker">Votre PC de rêve</p>
     <h1 class="screen-title" id="resultTitle"></h1>
@@ -178,7 +221,7 @@
   </div>
 
   <footer class="app-footer">
-    Composants vendus par la Fnac, prix fnac.com du 20 décembre 2026 — devis final en magasin selon les stocks.
+    Composants vendus par la Fnac, prix fnac.com du 25 décembre 2026 — devis final en magasin selon les stocks.
     Retour automatique à l'accueil après inactivité.
   </footer>
 </main>

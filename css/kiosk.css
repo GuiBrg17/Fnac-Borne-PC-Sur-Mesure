@@ -415,3 +415,34 @@ a.part-name { color: inherit; text-decoration: underline; text-decoration-color:
 .opt-confirm-text { font-size: 1.3rem; font-weight: 700; margin: 0 0 1rem; }
 .opt-confirm-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 .opt-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.2rem; }
+
+/* Quatre voies à l'accueil */
+.idle-cta-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.idle-cta-wrap .idle-hint { grid-column: 1 / -1; }
+.idle-cta-wrap .btn { justify-content: flex-start; text-align: left; }
+.idle-cta-wrap .btn small { display: block; font-size: 1rem; font-weight: 500; opacity: .75; }
+@media (max-width: 900px) { .idle-cta-wrap { grid-template-columns: 1fr; } }
+
+/* Voie « Je fais ma config tout seul » */
+.diy-price { margin-left: auto; font-size: 1.3rem; font-weight: 900; white-space: nowrap; }
+.diy-price + .answer-check { margin-left: 0; }
+.answer-btn.is-blocked { opacity: .55; border-style: dashed; }
+.diy-warning { margin: 1.2rem 0 0; padding: 1rem 1.3rem; border-radius: var(--radius-l); background: #FDECEA; border: .15rem solid #B00020; color: #7A0016; font-size: 1.2rem; font-weight: 700; }
+.diy-total { position: sticky; bottom: 0; margin: 1.6rem 0 0; padding: 1.1rem 1.4rem; border-radius: var(--radius-l); background: var(--ink); color: var(--paper); font-size: 1.35rem; font-weight: 800; text-align: center; }
+.diy-total strong { color: var(--yellow); }
+
+/* Voie « Le choix de nos experts » */
+.expert-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; align-items: stretch; }
+.expert-card { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; text-align: left; padding: 1.5rem; border-radius: var(--radius-xl); border: .18rem solid var(--ink); background: var(--paper); }
+.expert-card strong { font-size: 1.6rem; line-height: 1.15; }
+.expert-pourqui { font-size: 1.1rem; color: var(--text-muted); }
+.expert-price { font-size: 1.45rem; font-weight: 900; }
+.expert-parts { margin: 0; padding-left: 1.2rem; font-size: 1rem; color: var(--ink-2); }
+.expert-parts li { margin-bottom: .35rem; }
+.expert-cta { margin-top: auto; font-weight: 800; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: .18rem; text-underline-offset: .2rem; }
+@media (max-width: 1100px) { .expert-cards { grid-template-columns: 1fr; } }
+.idle { overflow-y: auto; }
+@media (max-width: 900px) {
+  .idle { gap: 1rem; padding: 2.5vh 4vw; }
+  .idle-cta-wrap .btn-big { min-height: 4rem; padding: .8rem 1.4rem; font-size: 1.25rem; }
+}
